@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
-<link rel="stylesheet" href="./modules/sor-age.css?v=3.6.1">
+<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
 <script src="./modules/sor-fx.js?v=3.6.1"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lernarchiv | Second-Order Resonance</title>
@@ -736,8 +736,8 @@
     </main>
 
     <script src="./data/archive-content.js?v=2.5.0"></script>
-    <script src="./data/coverage-matrix.js?v=3.1.0"></script>
-    <script src="./modules/topic-visuals.js?v=3.1.0"></script>
+    <script src="./data/coverage-matrix.js?v=3.9.0"></script>
+    <script src="./modules/topic-visuals.js?v=3.9.0"></script>
     <script src="./modules/sor-workpad.js?v=3.7.0"></script>
     <script src="./modules/sor-gate.js?v=3.8.0"></script>
     <script>
@@ -1715,7 +1715,7 @@
             const nav = document.getElementById("gradeButtons");
             if (!nav) return;
             let html = "";
-            for (let g = 1; g <= 12; g += 1) html += `<a class="grade-link" href="./klasse.html?k=${g}" aria-label="Klasse ${g}">${g}</a>`;
+            for (let g = 1; g <= 13; g += 1) html += `<a class="grade-link" href="./klasse.html?k=${g}" aria-label="Klasse ${g}">${g}</a>`;
             nav.innerHTML = html;
         }
 

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
-<link rel="stylesheet" href="./modules/sor-age.css?v=3.6.1">
+<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
 <script src="./modules/sor-fx.js?v=3.6.1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-en="Practice | Second-Order Resonance">Üben | Second-Order Resonance</title>
@@ -49,6 +49,8 @@
   .subj button i{font-style:normal;font-size:1.05rem}
   .subj button:hover{color:var(--text)}
   .subj button[aria-pressed="true"]{background:rgba(245,197,24,0.14);color:var(--accent)}
+  .subj.areas{margin-left:0.6rem}
+  .subj.areas[hidden]{display:none}
   .stage.course{font-size:0.82rem}
   .sep{flex:0 0 1px;height:26px;background:var(--line2);margin:8px 0.3rem}
   .tlist{display:grid;gap:0.55rem}
@@ -159,6 +161,7 @@
 
     <h2 class="sec" data-en="All topics">Alle Themen</h2>
     <div class="subj" id="subjects" role="group" aria-label="Fach" data-en-aria-label="Subject"></div>
+    <div class="subj areas" id="areas" role="group" aria-label="Bereich" data-en-aria-label="Area" hidden></div>
     <div class="stages" id="stages" role="group" aria-label="Klasse, Studienphase oder Kurs" data-en-aria-label="Grade, study phase or course"></div>
     <div class="stagehead">
       <p class="muted" id="stageInfo"></p>
@@ -195,18 +198,19 @@
 </main>
 <canvas id="confetti" hidden></canvas>
 
-<script src="./data/coverage-matrix.js?v=3.1.0"></script>
-<script src="./modules/topic-visuals.js?v=3.1.0"></script>
-<script src="./modules/exercise-engine.js?v=3.1.0"></script>
+<script src="./data/coverage-matrix.js?v=3.9.0"></script>
+<script src="./modules/topic-visuals.js?v=3.9.0"></script>
+<script src="./modules/exercise-engine.js?v=3.9.0"></script>
 <script src="./modules/exercises/school-1.js?v=3.1.0"></script>
 <script src="./modules/exercises/school-2.js?v=3.1.0"></script>
-<script src="./modules/exercises/school-3.js?v=3.1.0"></script>
+<script src="./modules/exercises/school-3.js?v=3.9.0"></script>
+<script src="./modules/exercises/school-4.js?v=3.9.0"></script>
 <script src="./modules/exercises/uni-1.js?v=3.1.0"></script>
 <script src="./modules/exercises/uni-2.js?v=3.1.0"></script>
 <script src="./data/courses.js?v=3.2.0"></script>
 <script src="./data/courses-hm.js?v=3.3.0"></script>
 <script src="./data/courses-ph.js?v=3.4.0"></script>
-<script src="./data/courses-2.js?v=3.4.0"></script>
+<script src="./data/courses-2.js?v=3.9.0"></script>
 <script src="./modules/course-visuals.js?v=3.2.0"></script>
 <script src="./modules/course-visuals-2.js?v=3.4.0"></script>
 <script src="./modules/exercises/courses-1.js?v=3.1.0"></script>
@@ -242,7 +246,7 @@
     COV.school.concat(COV.engineering).concat(CRS.lessons).forEach(function (e) { TOPIC[e.id] = e; });
     var HAS = E.topics();
     var STAGES = [], g;
-    for (g = 1; g <= 12; g += 1) STAGES.push({ key: "k" + g, label: String(g), title: $t("Klasse ", "Grade ") + g, grade: g, subject: "mathe" });
+    for (g = 1; g <= 13; g += 1) STAGES.push({ key: "k" + g, label: String(g), title: $t("Klasse ", "Grade ") + g, grade: g, subject: "mathe" });
     var bands = [];
     COV.engineering.forEach(function (e) { if (bands.indexOf(e.band) === -1) bands.push(e.band); });
     bands.forEach(function (b, i) { STAGES.push({ key: "e" + i, label: [$t("B 1–2", "BSc 1–2"), $t("B 3–4", "BSc 3–4"), $t("B Vert.", "BSc adv."), "Master"][i] || b, title: $t("Studium · ", "University · ") + b, band: b, subject: "mathe" }); });
@@ -253,6 +257,11 @@
     }
     function stageByKey(k) { return STAGES.filter(function (s) { return s.key === k; })[0]; }
     function subjectStages(sub) { return STAGES.filter(function (s) { return s.subject === sub; }); }
+    // Mathe ist in drei Bereiche geteilt, damit Schule und Studium nicht in einer Leiste stehen
+    var AREAS = [["prim", $t("Grundschule", "Primary school"), "k2"], ["sek", $t("Klasse 5–13", "Grades 5–13"), "k5"], ["uni", $t("Studium", "University"), "e0"]];
+    function areaOf(s) { return s.subject !== "mathe" ? null : s.grade ? (s.grade <= 4 ? "prim" : "sek") : "uni"; }
+    // Themen nur für Klasse 1 und 2: wenig Text, kein Rechenweg, keine Selbsteinschätzung
+    function isEarly(topicId) { var e = TOPIC[topicId]; return !!(e && e.short); }
     function sessionHref(topicId, back) { return "ueben.html?thema=" + encodeURIComponent(topicId) + (back ? "&zurueck=" + encodeURIComponent(back) : ""); }
 
     var params = new URLSearchParams(location.search);
@@ -317,7 +326,10 @@
         fxContext(cur);
         $("subjects").innerHTML = Object.keys(CRS.subjects).map(function (k) { return '<button type="button" data-sub="' + k + '" aria-pressed="' + (k === sub) + '"><i aria-hidden="true">' + CRS.subjects[k].icon + "</i>" + esc(CRS.subjects[k].title) + "</button>"; }).join("");
         var prev = null;
-        subjectStages(sub).forEach(function (s) {
+        var area = areaOf(cur);
+        $("areas").hidden = !area;
+        $("areas").innerHTML = area ? AREAS.map(function (a) { return '<button type="button" data-area="' + a[0] + '" aria-pressed="' + (a[0] === area) + '">' + esc(a[1]) + "</button>"; }).join("") : "";
+        subjectStages(sub).filter(function (s) { return areaOf(s) === area; }).forEach(function (s) {
             var kind = s.grade ? "k" : s.band ? "e" : "c";
             if (prev && prev !== kind) html += '<span class="sep" aria-hidden="true"></span>';
             prev = kind;
@@ -336,8 +348,17 @@
     $("stages").addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-k]"); if (!b) return;
         var s = stageByKey(b.getAttribute("data-k")); if (!s) return;
+        pickStage(s);
+    });
+    function pickStage(s) {
         store("sor-last-stage", s.key); store("sor-last-stage-" + s.subject, s.key); if (s.grade) store("sor-last-grade", String(s.grade));
+        if (areaOf(s)) store("sor-last-stage-" + areaOf(s), s.key);
         fach = s.subject; renderHub();
+    }
+    $("areas").addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-area]"); if (!b) return;
+        var a = AREAS.filter(function (x) { return x[0] === b.getAttribute("data-area"); })[0], s = stageByKey(read("sor-last-stage-" + a[0]));
+        pickStage(s && areaOf(s) === a[0] ? s : stageByKey(a[2]));
     });
     $("subjects").addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-sub]"); if (!b) return;
@@ -386,9 +407,9 @@
         var e = topicId ? TOPIC[topicId] : null, box = $("explain"), p = REW.profile(), m = topicId ? p.mastery[topicId] : null;
         if (!e) { box.hidden = true; $("sessGrid").classList.add("solo"); return; }
         $("sessGrid").classList.remove("solo"); box.hidden = false;
-        var formulas = e.formula ? (Array.isArray(e.formula) ? e.formula : [e.formula]).map(function (f) { return "<span>" + f + "</span>"; }).join("") : "";
+        var formulas = e.formula && !isEarly(topicId) ? (Array.isArray(e.formula) ? e.formula : [e.formula]).map(function (f) { return "<span>" + f + "</span>"; }).join("") : "";
         box.innerHTML = (e.visual ? '<div class="vis" id="exVis"></div>' : "") + '<div class="body"><div class="kicker">' + (e.course ? esc(e.band) + " · " + $t("Lektion ", "Lesson ") + e.n : $t("Kurz erklärt", "In short")) + "</div><h3>" + esc(e.topic) + "</h3>" +
-            (e.text ? "<p>" + e.text + "</p>" : '<p>' + esc(e.area) + " · " + esc(e.band) + "</p>") + (formulas ? '<div class="formula">' + formulas + "</div>" : "") +
+            (isEarly(topicId) ? "<p>" + e.short + "</p>" : e.text ? "<p>" + e.text + "</p>" : '<p>' + esc(e.area) + " · " + esc(e.band) + "</p>") + (formulas ? '<div class="formula">' + formulas + "</div>" : "") +
             '<div class="side-stats"><span class="chip" id="exStars">' + NAV.stars(m ? REW.stars(m.score) : 0) + '</span><span class="chip">' + HAS[topicId] * 3 + $t(" Aufgabenformen", " exercise types") + "</span>" + (e.course ? '<a class="chip" href="kurs.html?k=' + e.course + "#" + e.id + '">' + $t("Zum Kurs", "Course") + " →</a>" : "") + "</div></div>";
         if (e.visual && VIS) VIS.mount($("exVis"), e.visual);
     }
@@ -411,13 +432,13 @@
         $("qText").innerHTML = S.q.q;
         $("hint").hidden = true; $("hint").innerHTML = "";
         $("feedback").innerHTML = "";
-        if (pad) pad.reset();
+        if (pad) { pad.reset(); pad.el.hidden = isEarly(topic); }
         renderAnswer(); renderActions(); renderDots();
         $("qcard").classList.remove("pop"); void $("qcard").offsetWidth; $("qcard").classList.add("pop");
         var first = $("answer").querySelector("input"); if (first) first.focus({ preventScroll: true });
     }
     function inputHtml(spec, id) {
-        var ph = spec.type === "frac" ? $t("z. B. 3/4", "e.g. 3/4") : (spec.dec !== undefined ? $t("z. B. 3,14", "e.g. 3.14") : $t("Zahl", "Number"));
+        var ph = spec.type === "text" ? $t("Wort", "Word") : spec.type === "frac" ? $t("z. B. 3/4", "e.g. 3/4") : (spec.dec !== undefined ? $t("z. B. 3,14", "e.g. 3.14") : $t("Zahl", "Number"));
         return '<input class="input" id="' + id + '" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="' + ph + '" aria-label="' + $t("Antwort", "Answer") + '">' + (spec.unit ? '<span class="unit">' + esc(spec.unit) + "</span>" : "");
     }
     function renderAnswer() {
@@ -444,7 +465,7 @@
         var a = S.q.a, ins = Array.prototype.slice.call($("answer").querySelectorAll("input")), vals = ins.map(function (i) { return i.value.trim(); });
         var empty = ins.filter(function (i) { return !i.value.trim(); })[0];
         if (empty) { empty.focus(); nudge(ins.length > 1 ? $t("Bitte fülle alle Felder aus.", "Please fill in all fields.") : $t("Bitte fülle das Feld aus.", "Please fill in the field.")); return; }
-        var invalid = ins.filter(function (i) { return !isFinite(E.parseNumber(i.value)); })[0];
+        var invalid = ins.filter(function (i) { return a.type !== "text" && !isFinite(E.parseNumber(i.value)); })[0];
         if (invalid) { invalid.focus(); invalid.select(); nudge($t("Das konnte ich nicht als Zahl lesen. Schreibe zum Beispiel 3,5 oder −2 oder 3/4.", "I could not read that as a number. Write for example 3.5 or −2 or 3/4.")); return; }
         judge(E.check(a, a.type === "multi" ? vals : vals[0]).correct);
     }
@@ -480,7 +501,7 @@
         $("feedback").innerHTML = ok
             ? '<div class="fb ok pop"><h3><span>✓ ' + praise + (r.combo >= 3 ? " " + r.combo + $t(" in Folge.", " in a row.") : "") + '</span><span class="gain">+' + r.xp + " XP</span></h3>" + (mine ? "" : "<details class=\"way\"><summary>" + $t("Lösungsweg ansehen", "Show worked solution") + "</summary>" + steps + "</details>") + "</div>"
             : '<div class="fb no pop"><h3><span>' + (skipped ? $t("Lösung", "Solution") : $t("Das stimmt leider nicht.", "Sorry, that is not right.")) + '</span></h3><p style="margin-top:0.4rem">' + $t("Richtig ist: ", "Correct answer: ") + '<strong class="mth">' + E.show(q.a) + "</strong></p>" + steps + "</div>";
-        if (WP) { var rv = WP.review({ pad: pad, steps: q.steps, topicId: topic, title: TOPIC[topic] ? TOPIC[topic].topic : "" }); if (rv) $("feedback").firstChild.appendChild(rv); }
+        if (WP && !isEarly(topic)) { var rv = WP.review({ pad: pad, steps: q.steps, topicId: topic, title: TOPIC[topic] ? TOPIC[topic].topic : "" }); if (rv) $("feedback").firstChild.appendChild(rv); }
         if (window.SOR_FX) { var fbEl = $("feedback").firstChild; if (ok) SOR_FX.celebrate(fbEl); else if (!skipped) SOR_FX.miss(fbEl); }
         $("hint").hidden = ok ? $("hint").hidden : true;
         $("combo").hidden = r.combo < 3; $("combo").textContent = "🔥 " + r.combo;

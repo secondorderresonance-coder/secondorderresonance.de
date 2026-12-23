@@ -19,6 +19,8 @@
 - Zielstruktur 30.000 Aufgaben insgesamt ist in der skalierbaren Archivgenerierung erreicht
 
 ## P1
+- [x] v3.9.0: teacher feedback: number range grades 1 to 4, halbschriftlich rechnen, grade 13 (G9, LehrplanPLUS Bayern), less text in grades 1 and 2, practice page split into Grundschule / Klasse 5–13 / Studium, broken tile in the course plan
+- [ ] Correct outdated statements on `schulen.html` and `lehrer.html` ("no server", data processing agreement not needed yet): online accounts run on Supabase since v3.6.0
 - [x] v3.8.0: account required for solving tasks, 3-task trial without account, exams only with account, previews stay visible
 - [x] v3.7.0: header CTA no longer cut off, level topic chips link to practice, optional working and sketch pad with model-solution compare and self-assessment on all exercise pages
 - [x] v3.2.0: ten courses along the mechanical engineering study plan incl. chemistry and HM 1–3, exam trainer Bavaria (Quali, Mittlere Reife, Abitur), installable offline web app, LinkedIn link
@@ -49,6 +51,10 @@
 - [x] Check whether any old 5-level structure still exists and migrate it consistently to the 6-level system
 
 ## P2
+- [ ] Study plan "Mathematik" next to "Maschinenbau": Analysis 1–3, Lineare Algebra 1–2, Stochastik, Numerik, with proofs. HM 1–3 covers the calculation part only (teacher feedback, waits for owner decision)
+- [ ] Read-aloud button for grades 1 and 2, because beginners cannot read the task yet
+- [ ] Own grade order for Realschule and Mittelschule (LehrplanPLUS)
+- [ ] Own archive sections for number range / place value (L1) and rational functions (L3); quotient rule generator for grade 12
 - [ ] Serve tasks and solutions only to signed-in users from the backend (Supabase), if the browser-side gate is not enough
 - [ ] Self-assessment follow-up: show the "Zum Wiederholen" list (`SOR_WORKPAD.needsReview()`) on the profile page and in the Lernpfad
 - [ ] Add a dedicated FEM topic with generators so the L6 "FEM" chip no longer points to the weak-formulation topic (CM-E-34)

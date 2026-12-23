@@ -1,7 +1,7 @@
 /*
  * SOR Lehrplan-Kompass
  * ------------------------------------------------------------
- * Zeigt für eine gewählte Klassenstufe (1 bis 12) oder Studienphase,
+ * Zeigt für eine gewählte Klassenstufe (1 bis 13) oder Studienphase,
  * welche Themen anstehen und in welche Archiv-Sektionen sie führen.
  * Datenquelle: window.SOR_COVERAGE (app/data/coverage-matrix.js).
  * Das Archiv (app/data/archive-content.js) wird erst nachgeladen,
@@ -25,7 +25,7 @@
         6: { code: "L6", name: tr("Forschung & Simulation", "Research & simulation"), color: "#94a3b8" }
     };
     var STAGES = [];
-    for (var g = 1; g <= 12; g += 1) STAGES.push({ key: "k" + g, label: String(g), title: tr("Klasse ", "Grade ") + g, grade: g });
+    for (var g = 1; g <= 13; g += 1) STAGES.push({ key: "k" + g, label: String(g), title: tr("Klasse ", "Grade ") + g, grade: g });
     var phases = [];
     data.engineering.forEach(function (e) { if (phases.indexOf(e.band) === -1) phases.push(e.band); });
     phases.forEach(function (p, i) {
@@ -128,7 +128,7 @@
     var buttons = [];
     rail.innerHTML = "";
     STAGES.forEach(function (s, i) {
-        if (i === 12) {
+        if (!s.grade && STAGES[i - 1].grade) {
             var sp = document.createElement("span");
             sp.className = "cp-sep";
             sp.setAttribute("aria-hidden", "true");
