@@ -29,13 +29,14 @@ let total = 0;
 const bad = /NaN|undefined|Infinity|\[object/;
 
 function asInput(a) {
-    if (a.type === "choice") return a.v;
+    if (a.type === "choice" || a.type === "text") return a.v;
     if (a.type === "multi") return a.fields.map(f => asInput(f.a));
     if (a.type === "frac") return a.d === 1 ? String(a.n) : a.n + "/" + a.d;
     return String(E.M.round(a.v, a.dec !== undefined ? a.dec : 10)).replace(".", ",");
 }
 function wrongInput(a) {
     if (a.type === "choice") return (a.v + 1) % a.options.length;
+    if (a.type === "text") return a.v + "x";
     if (a.type === "multi") return a.fields.map((f, i) => i === 0 ? wrongInput(f.a) : asInput(f.a));
     const tol = a.tol !== undefined ? a.tol : (a.dec !== undefined ? Math.pow(10, -a.dec) : 0);
     return String(a.v + Math.max(1, Math.abs(a.v) * 0.25, tol * 4)).replace(".", ",");

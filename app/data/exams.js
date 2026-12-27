@@ -75,12 +75,12 @@
                 { id: "A", minutes: 110, aids: false, blocks: [
                     { topics: ["CM-S-36", "CM-S-37", "CM-S-38", "CM-S-39"], n: 4, pts: 5, d: 2, area: "ana" },
                     { topics: ["CM-S-41", "CM-S-42"], n: 1, pts: 5, d: 2, area: "sto" },
-                    { topics: ["CM-S-44"], n: 1, pts: 5, d: 2, area: "geo" }
+                    { topics: ["CM-S-44", "CM-S-56"], n: 1, pts: 5, d: 2, area: "geo" }
                 ] },
                 { id: "B", minutes: 190, aids: true, blocks: [
                     { topics: ["CM-S-36", "CM-S-37", "CM-S-38", "CM-S-39"], n: 6, pts: 5, d: 3, area: "ana" },
-                    { topics: ["CM-S-42", "CM-S-43", "CM-S-41", "CM-S-35"], n: 4, pts: 5, d: 3, area: "sto" },
-                    { topics: ["CM-S-44"], n: 4, pts: 5, d: 3, area: "geo" }
+                    { topics: ["CM-S-42", "CM-S-57", "CM-S-43", "CM-S-41", "CM-S-35"], n: 4, pts: 5, d: 3, area: "sto" },
+                    { topics: ["CM-S-44", "CM-S-56"], n: 4, pts: 5, d: 3, area: "geo" }
                 ] }
             ],
             // Notenpunkte: Mindest-BE von 100

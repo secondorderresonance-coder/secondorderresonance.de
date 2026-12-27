@@ -1,7 +1,7 @@
 # STATUS
 
 ## Current version
-- `v3.8.0`
+- `v3.9.0`
 
 ## Current state
 The repository now includes a scalable archive foundation for a 6-level learning platform, a working 30-question placement test flow, and 30.000 archive tasks (5.000 per level) for this iteration.
@@ -37,7 +37,40 @@ Current implementation status:
 - Lernstrasse app launches now use exact archive level/sublevel/topic filters, so road lessons cannot fall back into unrelated general app questions.
 - A documented curriculum coverage matrix now maps German Klasse 1-12 school topics onto the L1-L3 archive sublevel taxonomy, with identified taxonomy gaps tracked as follow-up P2 tasks.
 
-## Last completed task (v3.8.0)
+## Last completed task (v3.9.0)
+User request (23.12.2026): work in the feedback of two teachers (primary school, general review).
+
+### Changes in this iteration
+- New module `app/modules/exercises/school-4.js` with 24 generators for 7 new topics:
+  - Number range (CM-S-51 to 54): numbers to 20, 100, 1000 and 1 million for grades 1 to 4, each with place value table and Stufenschrift, Geheimschrift (up to 1000), neighbouring numbers, number line and number words.
+  - Halbschriftlich rechnen (CM-S-55, grades 3 and 4): plus, minus, times and divided with one input field per step.
+  - Rational functions (CM-S-58, grades 11 and 12) and normal distribution (CM-S-57, grade 13).
+- `exercise-engine.js`: new answer type `A.text` for number words (tolerates case, spaces, ß/ss, ü/ue, "hundert"/"einhundert"); thousands separators are accepted.
+- Grade 13 (G9): added in class page, practice page, homepage compass, archive and teacher dashboard. Topics of grades 5 to 13 reassigned by the Bavarian LehrplanPLUS (Gymnasium). "Vektoren, Geraden und Ebenen" is now split into vectors (12) and lines and planes (CM-S-56, 13), "Binomial- und Normalverteilung" into binomial (12) and normal distribution (13). The Abitur trainer draws from the split topics as well.
+- Grades 1 and 2: one short sentence (`short` in `coverage-matrix.js`) instead of text and formula, no working and sketch pad, no self-assessment.
+- Practice page: maths is split into Grundschule, Klasse 5–13 and Studium, so school and university no longer share one bar.
+- Course plan: long words such as "Wärmetransportphänomene" break inside the tile (soft hyphens in `courses-2.js`).
+- Fixed on the way: the header of the class pages for grades 1 to 6 was squeezed to 14 px, because the kid look styled `.bar` (progress bar) globally.
+- New visuals in `topic-visuals.js`: pv20, pv100, pv1000, pvmio, steps, dotprod, rational, sigma. sw cache `sor-v3.9.0`.
+
+### Files touched
+- `app/modules/exercises/school-4.js` (new), `school-3.js`, `exercise-engine.js`, `topic-visuals.js`, `curriculum-compass.js`, `sor-age.css`
+- `app/data/coverage-matrix.js`, `courses-2.js`, `exams.js`, `docs/coverage-matrix.md`
+- `app/ueben.html`, `klasse.html`, `kurs.html`, `pruefung.html`, `lehrer.html`, `lernarchiv.html`, `lernpfad.html`, `index.html`, `schulen.html`, `sw.js`, `tools/coverage-qa.js`, `tools/exercise-qa.js`
+
+### Validation
+- `tools/*-qa.js`: all OK, exercise QA with 409.200 variants each in German and English.
+- Playwright: course plan at ten widths from 320 to 1920 px without text leaving a tile; nine new exercise types solved end to end on desktop and phone width; area switch, compass and class pages 1, 3 and 13; no page errors.
+
+### Blocker / note
+- The archive has no own sections for number range and rational functions yet, both are marked as gap in the matrix.
+- The grade order follows Grundschule and Gymnasium. Realschule and Mittelschule have no order of their own.
+- `schulen.html` and `lehrer.html` still say that there is no server. That is outdated since the online accounts (v3.6.0) and should be corrected together with the owner's legal review.
+
+### Next logical step
+- Owner decision on a study plan for a mathematics degree (Analysis, Lineare Algebra with proofs), see P2.
+
+## Previous task (v3.8.0)
 User request (19.11.2026): solving tasks should require an account, otherwise only a preview. Decisions by the owner: a short trial (3 tasks) without account, the online account (Supabase) counts, applies to practice sessions, exam trainer, Lern-App and archive solutions.
 
 ### Changes in this iteration

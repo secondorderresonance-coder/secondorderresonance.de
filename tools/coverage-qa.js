@@ -6,7 +6,7 @@
  *  - jede referenzierte Sektion existiert in der Taxonomie
  *  - Schulthemen liegen auf L1 bis L3, Studienthemen auf L4 bis L5
  *    (Ausnahmen müssen über "gap" begründet sein)
- *  - Klasse 1 bis 12 sind lückenlos durch Themen abgedeckt
+ *  - Klasse 1 bis 13 sind lückenlos durch Themen abgedeckt
  *  - jedes Schulthema hat Text, Formel und eine gültige Grafik (app/modules/topic-visuals.js)
  *
  * Berechnet pro Thema den Status:
@@ -90,7 +90,7 @@ coverage.school.forEach(e => {
 const school = coverage.school.map(e => evaluate(e, [1, 2, 3]));
 const engineering = coverage.engineering.map(e => evaluate(e, [4, 5]));
 
-for (let grade = 1; grade <= 12; grade += 1) {
+for (let grade = 1; grade <= 13; grade += 1) {
     const hit = coverage.school.some(e => e.grades && e.grades[0] <= grade && grade <= e.grades[1]);
     if (!hit) errors.push(`Klasse ${grade} hat kein Thema in der Matrix.`);
 }
@@ -104,7 +104,7 @@ function summary(list) {
 const sSum = summary(school);
 const eSum = summary(engineering);
 
-console.log(`Schule (Klasse 1–12 -> L1–L3): ${school.length} Themen | abgedeckt ${sSum.abgedeckt} | teilweise ${sSum.teilweise} | ohne Aufgaben ${sSum["ohne Aufgaben"]}`);
+console.log(`Schule (Klasse 1–13 -> L1–L3): ${school.length} Themen | abgedeckt ${sSum.abgedeckt} | teilweise ${sSum.teilweise} | ohne Aufgaben ${sSum["ohne Aufgaben"]}`);
 console.log(`Studium (Bachelor–Master -> L4–L5): ${engineering.length} Themen | abgedeckt ${eSum.abgedeckt} | teilweise ${eSum.teilweise} | ohne Aufgaben ${eSum["ohne Aufgaben"]}`);
 
 function table(list, withGrades) {
@@ -118,7 +118,7 @@ if (process.argv.includes("--write")) {
 
 Automatisch erzeugt mit \`node tools/coverage-qa.js --write\`. Quelle: \`app/data/coverage-matrix.js\`.
 
-Orientierung (kein amtlicher Abgleich eines einzelnen Bundeslands):
+Orientierung (Zuordnung von Hand, kein amtliches Dokument):
 ${coverage.sources.map(s => `- ${s}`).join("\n")}
 
 Statuslogik:
@@ -126,7 +126,7 @@ Statuslogik:
 - **teilweise**: inhaltliche Lücke dokumentiert oder nur ein Teil der Sektionen hat Aufgaben
 - **ohne Aufgaben**: Sektionen existieren in der Taxonomie, haben aber noch keine direkt zugeordnete Aufgabe
 
-## Schule: Klasse 1–12 → L1–L3
+## Schule: Klasse 1–13 → L1–L3
 
 Abgedeckt ${sSum.abgedeckt} · teilweise ${sSum.teilweise} · ohne Aufgaben ${sSum["ohne Aufgaben"]} (von ${school.length})
 

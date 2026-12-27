@@ -88,6 +88,56 @@
         return svg(s, TR("Zehnerstangen: 38 plus 7 gleich 45", "Tens rods: 38 plus 7 equals 45"));
     };
 
+    // Stellenwerttafel: Ziffern fallen in ihre Spalten
+    function placeValue(value, heads, label) {
+        var ds = String(value).split(""), cw = Math.min(40, 200 / ds.length), x0 = 120 - cw * ds.length / 2, s = "", cols = [R, T, Y, B, P, "#4ade80"];
+        ds.forEach(function (dg, i) {
+            var x = x0 + i * cw, c = cols[ds.length - 1 - i];
+            s += '<rect x="' + n(x) + '" y="24" width="' + n(cw) + '" height="24" fill="' + c + '" fill-opacity="0.18" stroke="' + AX + '"/><rect x="' + n(x) + '" y="48" width="' + n(cw) + '" height="44" fill="none" stroke="' + AX + '"/>';
+            s += txt(x + cw / 2, 41, heads[i], M, heads[i].length > 2 ? 9 : 12);
+            s += pop(txt(x + cw / 2, 79, dg, "", 25, "middle", ' font-weight="700" style="fill:' + c + '"'), 0.25 + i * 0.3);
+        });
+        s += pop(txt(120, 122, label, "", 14, "middle", ' style="fill:#eef1f7"'), 0.5 + ds.length * 0.3);
+        return svg(s, TR("Stellenwerttafel mit der Zahl ", "Place value table with the number ") + value);
+    }
+    V.pv20 = function () { return placeValue(17, TR("Z,E", "T,O").split(","), TR("siebzehn", "seventeen")); };
+    V.pv100 = function () { return placeValue(34, TR("Z,E", "T,O").split(","), TR("vierunddreißig", "thirty-four")); };
+    V.pv1000 = function () { return placeValue(235, TR("H,Z,E", "H,T,O").split(","), "200 + 30 + 5"); };
+    V.pvmio = function () { return placeValue(352418, TR("HT,ZT,T,H,Z,E", "HTh,TTh,Th,H,T,O").split(","), "352 418"); };
+
+    // Rechenstrich: 347 + 238 in drei Schritten
+    V.steps = function () {
+        var xs = [22, 120, 172, 216], v = [347, 547, 577, 585], add = ["+200", "+30", "+8"], cs = [Y, T, R], s = ln(12, 92, 230, 92, AX, 1.6);
+        xs.forEach(function (x, i) { s += pop(ln(x, 87, x, 97, "#cdd4e6", 1.6) + txt(x, 114, v[i], i === 3 ? "" : M, 12, "middle", i === 3 ? ' font-weight="700" style="fill:' + Y + '"' : ""), i ? i * 0.6 : 0); });
+        add.forEach(function (a, i) {
+            var m = (xs[i] + xs[i + 1]) / 2, h = 92 - (xs[i + 1] - xs[i]) * 0.55 - 14;
+            s += drawPath("M" + xs[i] + " 88 Q" + m + " " + n(h) + " " + xs[i + 1] + " 88", cs[i], 2.4, 0.2 + i * 0.6) + pop(txt(m, (h + 88) / 2 - 7, a, "", 12, "middle", ' style="fill:' + cs[i] + '"'), 0.5 + i * 0.6);
+        });
+        s += txt(120, 138, "347 + 238 = 585", "#eef1f7", 13);
+        return svg(s, TR("Rechenstrich: 347 plus 238 in drei Schritten", "Empty number line: 347 plus 238 in three steps"));
+    };
+
+    // Zwei Vektoren mit eingeschlossenem Winkel
+    V.dotprod = function () {
+        var O = [52, 112], a = [206, 96], b = [118, 30], s = "";
+        s += drawPath("M" + O.join(" ") + " L" + a.join(" "), Y, 2.8, 0.1) + drawPath("M" + O.join(" ") + " L" + b.join(" "), T, 2.8, 0.5);
+        s += dot(a[0], a[1], 4, Y) + dot(b[0], b[1], 4, T) + dot(O[0], O[1], 3, M);
+        s += drawPath("M96 107.4 A44 44 0 0 0 79.6 77.7", R, 2.2, 1);
+        s += pop(ln(b[0], b[1], 125.4, 104.4, "rgba(238,241,247,0.4)", 1.3, ' stroke-dasharray="3 3"'), 1.2);
+        s += pop(txt(100, 88, "φ", "", 14, "middle", ' style="fill:' + R + '"'), 1.1) + txt(212, 90, "a", "", 14, "start", ' font-weight="700" style="fill:' + Y + '"') + txt(110, 24, "b", "", 14, "end", ' font-weight="700" style="fill:' + T + '"');
+        s += pop(txt(120, 140, "a · b = |a| · |b| · cos φ", "#eef1f7", 12), 1.4);
+        return svg(s, TR("Zwei Vektoren mit eingeschlossenem Winkel", "Two vectors and the angle between them"));
+    };
+
+    // Hyperbel mit Asymptoten
+    V.rational = function () {
+        var F = frame(-3, 7, -4, 6), s = F.axes, f = function (x) { return 1 / (x - 2) + 1; };
+        s += pop(ln(F.X(2), F.Y(-4), F.X(2), F.Y(6), R, 1.6, ' stroke-dasharray="4 4"') + ln(F.X(-3), F.Y(1), F.X(7), F.Y(1), T, 1.6, ' stroke-dasharray="4 4"'), 0.1);
+        s += drawPath(fnPath(f, -3, 1.8, F), Y, 2.6, 0.4) + drawPath(fnPath(f, 2.2, 7, F), Y, 2.6, 0.8);
+        s += pop(txt(F.X(2) + 6, F.Y(-3.4), "x = 2", "", 11, "start", ' style="fill:' + R + '"'), 1.2) + pop(txt(F.X(-2.9), F.Y(1.5), "y = 1", "", 11, "start", ' style="fill:' + T + '"'), 1.4);
+        return svg(s, TR("Hyperbel mit senkrechter und waagrechter Asymptote", "Hyperbola with vertical and horizontal asymptote"));
+    };
+
     V.dots = function () {
         var s = "", r, c;
         for (r = 0; r < 3; r += 1) for (c = 0; c < 4; c += 1) s += pop(dot(40 + c * 26, 40 + r * 30, 9, [Y, T, B][r]), (r * 4 + c) * 0.12);
@@ -566,6 +616,15 @@
         return svg(s, TR("Binomialverteilung mit Glockenkurve", "Binomial distribution with bell curve"));
     };
 
+    // Glockenkurve mit Sigma-Intervall
+    V.sigma = function () {
+        var F = frame(-3.4, 3.4, 0, 1.25), g = function (x) { return Math.exp(-0.5 * x * x); }, s = ln(F.box.L - 4, F.Y(0), F.box.L + F.box.W + 6, F.Y(0), AX, 1.2);
+        s += pop('<path d="' + fnPath(g, -1, 1, F, 40) + " L" + n(F.X(1)) + " " + n(F.Y(0)) + " L" + n(F.X(-1)) + " " + n(F.Y(0)) + ' Z" fill="' + T + '" fill-opacity="0.35"/>', 0.9);
+        s += drawPath(fnPath(g, -3.4, 3.4, F), Y, 2.6, 0.1);
+        [[-1, "μ−σ"], [0, "μ"], [1, "μ+σ"]].forEach(function (k) { s += ln(F.X(k[0]), F.Y(0) - 3, F.X(k[0]), F.Y(0) + 4, "#cdd4e6", 1.4) + txt(F.X(k[0]), F.Y(0) + 15, k[1], M, 10); });
+        s += pop(txt(F.X(0), F.Y(0.35), TR("68,3 %", "68.3 %"), "", 14, "middle", ' font-weight="700" style="fill:#eef1f7"'), 1.3);
+        return svg(s, TR("Glockenkurve, der Bereich eine Standardabweichung um den Mittelwert ist markiert", "Bell curve with the range of one standard deviation around the mean highlighted"));
+    };
     V.hypothesis = function () {
         var F = frame(0, 10, 0, 1.15), s = F.axes;
         var tail = fnPath(function (x) { return Math.exp(-0.5 * Math.pow((x - 4.5) / 1.4, 2)); }, 7.2, 10, F, 30);

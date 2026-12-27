@@ -12,7 +12,7 @@
  *
  * gen(r, d) liefert { q, a, hint, steps, ok }:
  *   q      Aufgabentext (HTML)
- *   a      Antwort-Spezifikation (A.num, A.frac, A.choice, A.multi)
+ *   a      Antwort-Spezifikation (A.num, A.frac, A.choice, A.multi, A.text für Zahlwörter)
  *   hint   Tipp (HTML)
  *   steps  Lösungsweg als Liste (HTML)
  *   ok     Ergebnis einer unabhängigen Gegenprobe (Einsetzen, numerische
@@ -151,14 +151,23 @@
             var sh = r.shuffle(opts);
             return { type: "choice", options: sh, v: sh.indexOf(correct) };
         },
-        multi: function (fields, o) { return { type: "multi", fields: fields, unordered: !!(o && o.unordered) }; }
+        multi: function (fields, o) { return { type: "multi", fields: fields, unordered: !!(o && o.unordered) }; },
+        text: function (v) { return { type: "text", v: v }; }
     };
+
+    // Zahlwörter vergleichen: Groß/klein, Leerzeichen, Bindestriche, ß/ss, ü/ue und "(ein)hundert(und)" sind egal
+    function normWord(s) {
+        return String(s == null ? "" : s).toLowerCase().replace(/\band\b/g, "").replace(/[\s\u00ad\-–.]/g, "")
+            .replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
+            .replace(/(hundert|tausend)und/g, "$1").replace(/(^|tausend)einhundert/g, "$1hundert").replace(/^eintausend/, "tausend");
+    }
 
     function parseNumber(str) {
         if (typeof str === "number") return str;
         var s = String(str == null ? "" : str).trim().replace(/[−–]/g, "-").replace(/\s+/g, " ");
         s = s.replace(/[a-zA-Zäöü°€%²³]+\.?$/g, "").replace(/^[a-zA-Z₀-₉′']+\s*=\s*/, "").trim();
         if (!s) return NaN;
+        if (/^-?\d{1,3}( \d{3})+$/.test(s)) return parseInt(s.replace(/ /g, ""), 10); // 352 418
         var mixed = /^(-?)(\d+) (\d+)\/(\d+)$/.exec(s);
         if (mixed) { var w = parseInt(mixed[2], 10) + parseInt(mixed[3], 10) / parseInt(mixed[4], 10); return mixed[1] ? -w : w; }
         var fr = /^(-?\d+(?:[.,]\d+)?)\s*\/\s*(-?\d+(?:[.,]\d+)?)$/.exec(s);
@@ -169,6 +178,8 @@
 
     function numOk(spec, input) {
         var u = parseNumber(input);
+        // Tausenderpunkt (deutsch) bzw. Tausenderkomma (englisch): 352.418 bzw. 352,418
+        if (Number.isInteger(spec.v) && Math.abs(spec.v) >= 1000 && (lang() === "en" ? /^-?\d{1,3}(,\d{3})+$/ : /^-?\d{1,3}(\.\d{3})+$/).test(String(input).trim())) u = parseInt(String(input).replace(/[.,]/g, ""), 10);
         if (!isFinite(u)) return false;
         if (spec.type === "frac") {
             var isFracInput = /\//.test(String(input));
@@ -181,6 +192,7 @@
     function check(a, input) {
         if (!a) return { correct: false };
         if (a.type === "choice") return { correct: Number(input) === a.v };
+        if (a.type === "text") return { correct: normWord(input) === normWord(a.v) };
         if (a.type === "multi") {
             var vals = Array.isArray(input) ? input : [];
             if (vals.length !== a.fields.length) return { correct: false };
@@ -200,6 +212,7 @@
     }
     function show(a) {
         if (a.type === "choice") return a.options[a.v];
+        if (a.type === "text") return a.v;
         if (a.type === "multi") return a.fields.map(function (f) { return f.l + " = " + showOne(f.a); }).join(", ");
         return showOne(a);
     }
