@@ -1,6 +1,7 @@
 /*
  * Weitere Schulfächer. Eine Stelle für Titel, Links und Lernstand-IDs.
  *   SOR_SUBJECTS.list     Fächer für die Fächer-Seite
+ *   SOR_SUBJECTS.chapters Geschichtskapitel (K-GES-1 …), auch in topics enthalten
  *   SOR_SUBJECTS.topics   Spiele mit eigener Meisterschaft (K-GEO-1 …), Titel für Konto und Lehrkräfte-Ansicht
  */
 (function (root) {
@@ -20,12 +21,69 @@
         { id: "K-PSE-3", key: "steckbrief", icon: "🧪", topic: t("Element-Rätsel", "Element riddle"), text: t("Aus Verwendung und Lage das Element erraten.", "Guess the element from its use and position."), level: 3, subject: "chemie" },
         { id: "K-HIS-1", key: "zeitstrahl", icon: "📜", topic: t("Ereignisse ordnen", "Order events"), text: t("Bringe vier Ereignisse in die richtige Reihenfolge.", "Put four events in the right order."), level: 2, subject: "geschichte" },
         { id: "K-HIS-2", key: "frueher", icon: "⏳", topic: t("Was war früher?", "What came first?"), text: t("Zwei Ereignisse, eine Frage: Wie weit kommst du ohne Fehler?", "Two events, one question: how far do you get without a mistake?"), level: 1, subject: "geschichte", endless: true },
-        { id: "K-HIS-3", key: "jahr", icon: "🗓️", topic: t("Welches Jahr?", "Which year?"), text: t("Ordne dem Ereignis das richtige Jahr zu.", "Match the event with the right year."), level: 3, subject: "geschichte" }
+        { id: "K-HIS-3", key: "jahr", icon: "🗓️", topic: t("Welches Jahr?", "Which year?"), text: t("Ordne dem Ereignis das richtige Jahr zu.", "Match the event with the right year."), level: 3, subject: "geschichte" },
+        { id: "K-HIS-4", key: "quiz", icon: "❓", topic: t("Geschichtsquiz", "History quiz"), text: t("Zehn Fragen aus allen Kapiteln.", "Ten questions from all chapters."), level: 2, subject: "geschichte" },
+        { id: "K-HIS-5", key: "begriffe", icon: "🏷️", topic: t("Begriffe", "Key terms"), text: t("Polis, Limes, Restauration: Was ist gemeint?", "Polis, Limes, restoration: what do they mean?"), level: 2, subject: "geschichte" },
+        { id: "K-HIS-6", key: "person", icon: "🕵️", topic: t("Wer war’s?", "Who was it?"), text: t("Drei Hinweise, eine berühmte Person.", "Three clues, one famous person."), level: 2, subject: "geschichte" }
     ];
-    var PAGE = { geografie: "geografie.html", chemie: "elemente.html", geschichte: "zeitreise.html" };
-    topics.forEach(function (x) { x.subject = x.subject || "geografie"; x.href = PAGE[x.subject] + "?spiel=" + x.key; });
+    // Geschichte: Kapitel [Kennung, Symbol, Epoche, Klasse (Gymnasium Bayern, 0 = zusätzlich), Titel, title]. Reihenfolge = K-GES-Nummer, deshalb nur hinten ergänzen.
+    // Inhalte: data/history/*.js
+    var chapters = [
+        ["steinzeit", "🪨", "A", 6, "Steinzeit", "Stone Age"],
+        ["aegypten", "🔺", "A", 6, "Ägypten", "Egypt"],
+        ["mesopotamien", "🏺", "A", 0, "Mesopotamien, Indus und China", "Mesopotamia, Indus and China"],
+        ["griechenland", "🏛️", "A", 6, "Griechenland und die Demokratie", "Greece and democracy"],
+        ["alexander", "🐎", "A", 0, "Alexander und der Hellenismus", "Alexander and Hellenism"],
+        ["republik", "🗳️", "A", 6, "Rom: die Republik", "Rome: the republic"],
+        ["kaiserzeit", "🏟️", "A", 6, "Rom: die Kaiserzeit", "Rome: the empire"],
+        ["spaetantike", "✝️", "A", 6, "Christentum und das Ende Roms", "Christianity and the end of Rome"],
+        ["islam", "🕌", "M", 6, "Byzanz und der Islam", "Byzantium and Islam"],
+        ["franken", "👑", "M", 6, "Karl der Große und die Franken", "Charlemagne and the Franks"],
+        ["reich", "⚔️", "M", 7, "König, Reich und Papst", "King, empire and pope"],
+        ["dorf", "🌾", "M", 7, "Dorf, Burg und Kloster", "Village, castle and monastery"],
+        ["stadt", "🏘️", "M", 7, "Stadt, Handel und Pest", "Towns, trade and plague"],
+        ["kreuzzuege", "🛡️", "M", 7, "Kreuzzüge und Staufer", "Crusades and the Staufer"],
+        ["renaissance", "🎨", "N", 7, "Renaissance und Buchdruck", "Renaissance and printing"],
+        ["entdecker", "⛵", "N", 7, "Entdeckungen und Eroberungen", "Discoveries and conquests"],
+        ["reformation", "📖", "N", 7, "Reformation und Bauernkrieg", "Reformation and Peasants’ War"],
+        ["dreissig", "🕯️", "N", 7, "Der Dreißigjährige Krieg", "The Thirty Years’ War"],
+        ["absolutismus", "☀️", "N", 7, "Absolutismus und Barock", "Absolutism and Baroque"],
+        ["aufklaerung", "💡", "N", 8, "Aufklärung und die USA", "Enlightenment and the USA"],
+        ["revolution", "🇫🇷", "I", 8, "Die Französische Revolution", "The French Revolution"],
+        ["napoleon", "🎖️", "I", 8, "Napoleon und das Königreich Bayern", "Napoleon and the Kingdom of Bavaria"],
+        ["vormaerz", "📜", "I", 8, "Vormärz und Revolution 1848", "The road to the revolution of 1848"],
+        ["industrie", "🏭", "I", 8, "Industrialisierung und soziale Frage", "Industrialisation and the social question"],
+        ["kaiserreich", "🦅", "I", 8, "Das Deutsche Kaiserreich", "The German Empire"],
+        ["imperialismus", "🗺️", "I", 8, "Imperialismus und Kolonien", "Imperialism and colonies"],
+        ["weltkrieg1", "🪖", "Z", 8, "Der Erste Weltkrieg", "The First World War"],
+        ["sowjetunion", "🚩", "Z", 8, "Russische Revolution und Stalin", "Russian Revolution and Stalin"],
+        ["weimar", "🏛️", "Z", 9, "Die Weimarer Republik", "The Weimar Republic"],
+        ["ns", "⚫", "Z", 9, "Nationalsozialismus: Weg in die Diktatur", "Nazism: the road to dictatorship"],
+        ["weltkrieg2", "⚫", "Z", 9, "Der Zweite Weltkrieg", "The Second World War"],
+        ["holocaust", "🕯️", "Z", 9, "Der Holocaust", "The Holocaust"],
+        ["widerstand", "🥀", "Z", 9, "Widerstand gegen Hitler", "Resistance against Hitler"],
+        ["nachkrieg", "🧱", "Z", 9, "Neuanfang nach 1945", "A new start after 1945"],
+        ["kalterkrieg", "❄️", "Z", 9, "Der Kalte Krieg", "The Cold War"],
+        ["dekolonisation", "🌍", "Z", 9, "Kolonien werden unabhängig", "Colonies become independent"],
+        ["geteilt", "🚧", "Z", 10, "Zwei deutsche Staaten", "Two German states"],
+        ["einheit", "🕊️", "Z", 10, "Friedliche Revolution und Einheit", "Peaceful Revolution and unity"],
+        ["europa", "🇪🇺", "Z", 10, "Europa wächst zusammen", "Europe grows together"],
+        ["global", "🌐", "Z", 10, "Globalisierung, Terror und neue Kriege", "Globalisation, terror and new wars"],
+        ["nahost", "🤝", "Z", 10, "Der Konflikt um Israel und Palästina", "The conflict over Israel and Palestine"],
+        ["menschenrechte", "⚖️", "Q", 9, "Menschenrechte und Frauenrechte", "Human rights and women’s rights"],
+        ["juedisch", "✡️", "Q", 12, "Jüdisches Leben in Deutschland", "Jewish life in Germany"],
+        ["bayern", "🥨", "Q", 11, "Bayern und seine Menschen", "Bavaria and its people"],
+        ["usa", "🗽", "Q", 13, "Geschichte der USA", "History of the USA"],
+        ["china", "🐉", "Q", 13, "China auf dem Weg zur Weltmacht", "China on its way to world power"],
+        ["afrika", "🦁", "Q", 0, "Afrikas Reiche", "Africa’s empires"],
+        ["technik", "⚙️", "Q", 0, "Erfindungen, die alles änderten", "Inventions that changed everything"]
+    ].map(function (c, i) { return { id: "K-GES-" + (i + 1), key: "k-" + c[0], ch: c[0], chapter: true, icon: c[1], era: c[2], grade: c[3], topic: t(c[4], c[5]), level: c[3] && c[3] < 8 ? 1 : c[3] > 10 ? 3 : 2, subject: "geschichte" }; });
+    topics = topics.concat(chapters);
+    var PAGE = { geografie: "geografie.html", chemie: "elemente.html", geschichte: "geschichte.html" };
+    topics.forEach(function (x) { x.subject = x.subject || "geografie"; x.href = PAGE[x.subject] + (x.chapter ? "?kapitel=" + x.ch : "?spiel=" + x.key); });
     root.SOR_SUBJECTS = {
         topics: topics,
+        chapters: chapters,
         byId: function (id) { return topics.filter(function (x) { return x.id === id; })[0] || null; },
         of: function (subject) { return topics.filter(function (x) { return x.subject === subject; }); },
         list: [
@@ -33,7 +91,7 @@
             { id: "physik", icon: "⚙", href: "kurs.html", title: t("Physik & Technik", "Physics & engineering"), text: t("Kurse von Mechanik bis Regelungstechnik.", "Courses from mechanics to control engineering."), color: "#60a5fa" },
             { id: "geografie", icon: "🌍", href: PAGE.geografie, title: t("Geografie", "Geography"), text: t("Dreh den Globus: 196 Länder, Hauptstädte, Flaggen und Wirtschaft.", "Spin the globe: 196 countries, capitals, flags and economies."), color: "#35e0c4", isNew: true },
             { id: "chemie", icon: "⚗", href: PAGE.chemie, title: t("Chemie: Periodensystem", "Chemistry: periodic table"), text: t("118 Elemente zum Anfassen, mit drei Spielen.", "118 elements to explore, with three games."), color: "#8b5cf6", isNew: true },
-            { id: "geschichte", icon: "⌛", href: PAGE.geschichte, title: t("Geschichte: Zeitreise", "History: time travel"), text: t("Von der ersten Schrift bis heute auf einem Zeitstrahl.", "From the first writing to today on one timeline."), color: "#e94560", isNew: true }
+            { id: "geschichte", icon: "⌛", href: PAGE.geschichte, title: t("Geschichte", "History"), text: t("48 Kapitel von der Steinzeit bis heute, mit Quiz, Zeitstrahl und Spielen.", "48 chapters from the Stone Age to today, with quizzes, a timeline and games."), color: "#e94560", isNew: true }
         ]
     };
 })(typeof window !== "undefined" ? window : globalThis);

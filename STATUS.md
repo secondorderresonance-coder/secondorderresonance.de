@@ -1,7 +1,7 @@
 # STATUS
 
 ## Current version
-- `v4.0.0`
+- `v4.1.0`
 
 ## Current state
 The repository now includes a scalable archive foundation for a 6-level learning platform, a working 30-question placement test flow, and 30.000 archive tasks (5.000 per level) for this iteration.
@@ -37,7 +37,35 @@ Current implementation status:
 - Lernstrasse app launches now use exact archive level/sublevel/topic filters, so road lessons cannot fall back into unrelated general app questions.
 - A documented curriculum coverage matrix now maps German Klasse 1-12 school topics onto the L1-L3 archive sublevel taxonomy, with identified taxonomy gaps tracked as follow-up P2 tasks.
 
-## Last completed task (v4.0.0)
+## Last completed task (v4.1.0)
+User request (28.12.2026): add a large history section that covers everything from school and more, with quiz questions.
+
+### Changes in this iteration
+- `app/zeitreise.html` (not published yet) became `app/geschichte.html`: chapter list with grade filter, chapter view (`?kapitel=`), six games and the timeline.
+- 48 chapters in German and English: short text, key dates, key terms and an own quiz. Grades 6 to 10 follow the "Grundlegende Daten und Begriffe" of the Bavarian LehrplanPLUS (Gymnasium), plus topics of grades 11 to 13 and extra topics (Mesopotamia, Alexander, African empires, inventions).
+- 235 written questions. The chapter quiz mixes them with questions on terms and dates. New games: history quiz, key terms, "Wer war's?" with 44 people. Timeline extended from 56 to 91 events, each linked to its chapter.
+- Serious topics (Nazi era, war, Holocaust, resistance, Israel and Palestine) run without confetti and mascot and do not appear in the mixed games.
+- Chapters count for stars and XP (`K-GES-1` to `K-GES-48`), can be assigned by teachers, new badge "Chronist".
+- Review comment on PR #46: flags are now stored for offline use.
+- Leaving a round no longer puts it into the browser history, so "back" does not restart it.
+
+### Files touched
+- New: `app/data/history/altertum.js`, `neuzeit.js`, `zeitgeschichte.js`, `laengsschnitte.js`, `app/modules/history-games.js`
+- Changed: `app/geschichte.html`, `app/data/history.js`, `app/data/subjects.js`, `app/modules/sor-round.js`, `sor-speak.js`, `rewards.js`, `app/lehrer.html`, `index.html`, `sw.js`, `tools/subjects-qa.js`, `docs/geografie-daten.md`
+
+### Validation
+- `subjects-qa` in German and English: structure, both languages complete, four different answers, enough questions per chapter, correct answer is the longest one in fewer than half of the questions. All other QA scripts OK.
+- Playwright: all 48 chapters opened at 1280 and 390 px, chapter quiz and all games played to the end, no page errors, axe without findings, offline mode checked.
+- The chapter list was compared with the official list of basic dates and terms for grades 6 to 10.
+
+### Blocker / note
+- The texts were written by AI and checked for consistency, but not by a history teacher. Please have a teacher read them, first the chapters on grade 9 and on Israel and Palestine.
+- CodeQL marks four places in `lernpfad.html` and `pruefung.html` ("DOM text reinterpreted as HTML"). This iteration did not change that code. Not analysed in depth yet.
+
+### Next logical step
+- Review by a history teacher, then class sync (P1).
+
+## Previous task (v4.0.0)
 User request (28.12.2026): check every part of the site and improve it, add more school subjects (start with a geography game), propose next steps.
 
 ### Changes in this iteration

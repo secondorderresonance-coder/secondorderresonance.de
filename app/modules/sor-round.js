@@ -11,6 +11,7 @@
  *     { q, kind: "order", items: [{ html, v, val }] }          antippen in aufsteigender Reihenfolge von v
  *     { q, kind: "custom", mount(el, api) }                    eigene Fläche, meldet api.done(ok, ersterVersuch)
  *     dazu optional: clues [html] mit open (Anzahl offen), reveal(el), info (Erklärung nach der Antwort)
+ *     still: true für ernste Themen, dann ohne Konfetti und Maskottchen
  * Zugang (sor-gate.js), XP und Sterne (rewards.js) laufen wie im Übungsbereich.
  */
 (function (root) {
@@ -110,7 +111,7 @@
             b.onclick = go; b.focus({ preventScroll: true });
             var fr = foot.getBoundingClientRect(); if (fr.bottom > root.innerHeight) root.scrollBy({ top: fr.bottom - root.innerHeight + 16, behavior: root.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             keyFn = function (e) { if (e.key === "Enter" && e.target !== b) { e.preventDefault(); go(); } };
-            if (root.SOR_FX) { if (ok) root.SOR_FX.celebrate(foot.firstChild); else root.SOR_FX.miss(foot.firstChild); }
+            if (root.SOR_FX && !cur.still) { if (ok) root.SOR_FX.celebrate(foot.firstChild); else root.SOR_FX.miss(foot.firstChild); }
             (r.newBadges || []).forEach(function (x) { if (NAV) NAV.toast(x.icon + " <span><strong>" + x.title + "</strong> " + x.text + "</span>", 4200); });
             if (r.levelUp && NAV) NAV.toast("⬆️ <span>" + t("Stufe ", "Level ") + r.levelUp.level + ": " + r.levelUp.title + "</span>", 4200);
             if (NAV) NAV.refresh();
@@ -121,7 +122,7 @@
             if (isRec) { try { root.localStorage.setItem(bestKey(T.id), String(S.ok)); } catch (e) { /* ohne Speicher */ } }
             (fin.newBadges || []).forEach(function (x) { if (NAV) NAV.toast(x.icon + " <span><strong>" + x.title + "</strong> " + x.text + "</span>", 4200); });
             if (root.SOR_NAV) root.SOR_NAV.refresh();
-            card.innerHTML = '<div class="rd-end"><div class="kicker">' + T.topic + '</div><div class="n">' + (total ? S.ok + " / " + total : S.ok) + "</div><p class=\"muted\">" + (total ? t("richtig beantwortet", "answered correctly") : isRec ? t("in Folge. Neuer Rekord!", "in a row. New record!") : t("in Folge. Dein Rekord: ", "in a row. Your best: ") + record) + '</p><p style="margin:0.6rem 0">' + (NAV ? NAV.stars(st) : "") + '</p><p class="muted">+' + S.xp + ' XP</p><div class="rd-act"><button type="button" class="btn btn-ghost">' + t("Anderes Spiel", "Other game") + '</button><button type="button" class="btn btn-primary">' + t("Noch eine Runde", "Play again") + "</button></div></div>";
+            card.innerHTML = '<div class="rd-end"><div class="kicker">' + T.topic + '</div><div class="n">' + (total ? S.ok + " / " + total : S.ok) + "</div><p class=\"muted\">" + (total ? t("richtig beantwortet", "answered correctly") : isRec ? t("in Folge. Neuer Rekord!", "in a row. New record!") : t("in Folge. Dein Rekord: ", "in a row. Your best: ") + record) + '</p><p style="margin:0.6rem 0">' + (NAV ? NAV.stars(st) : "") + '</p><p class="muted">+' + S.xp + ' XP</p><div class="rd-act"><button type="button" class="btn btn-ghost">' + (T.chapter ? t("Zum Kapitel", "Back to chapter") : t("Anderes Spiel", "Other game")) + '</button><button type="button" class="btn btn-primary">' + t("Noch eine Runde", "Play again") + "</button></div></div>";
             card.querySelector(".btn-ghost").onclick = leave;
             card.querySelector(".btn-primary").onclick = function () { doc.removeEventListener("keydown", onKey); play(host, o); };
             card.querySelector(".btn-primary").focus({ preventScroll: true });
@@ -133,26 +134,28 @@
     function menu(host, subject) {
         var p = root.SOR_REWARDS.profile();
         host.className = "modes";
-        host.innerHTML = root.SOR_SUBJECTS.of(subject).map(function (x) {
+        host.innerHTML = root.SOR_SUBJECTS.of(subject).filter(function (x) { return !x.chapter; }).map(function (x) {
             var m = p.mastery[x.id], b = x.endless ? best(x.id) : 0;
             return '<a class="mode" href="' + x.href + '" data-game="' + x.key + '"><i aria-hidden="true">' + x.icon + "</i><strong>" + x.topic + "</strong><span>" + x.text + "</span>" + (x.endless && b ? '<span class="stars">' + t("Rekord ", "Best ") + b + "</span>" : root.SOR_NAV.stars(m ? root.SOR_REWARDS.stars(m.score) : 0)) + "</a>";
         }).join("");
     }
     /*
      * Fachseite verdrahten: #hub (Übersicht) und #play (Runde) wechseln über ?spiel=…, Zurück-Taste funktioniert.
-     *   cfg: subject, make(key) -> make-Funktion, difficulty(), onHub()
+     *   cfg: subject, make(key) -> make-Funktion, difficulty(), onHub(). Rückgabe: { go(url) } wechselt ohne Neuladen
      */
     function page(cfg) {
         var hub = doc.getElementById("hub"), pl = doc.getElementById("play"), here = root.location.pathname;
+        function go(url) { root.history.pushState(null, "", url); show(); }
         function show() {
             var key = new URLSearchParams(root.location.search).get("spiel"), T = root.SOR_SUBJECTS.of(cfg.subject).filter(function (x) { return x.key === key; })[0];
             hub.hidden = !!T; pl.hidden = !T; pl.innerHTML = "";
-            if (T) { root.scrollTo(0, 0); play(pl, { topic: T, make: cfg.make(key), difficulty: cfg.difficulty ? cfg.difficulty() : 0, back: function () { root.history.pushState(null, "", here); show(); } }); }
+            if (T) { root.scrollTo(0, 0); play(pl, { topic: T, make: cfg.make(key), difficulty: cfg.difficulty ? cfg.difficulty() : 0, back: function () { root.history.replaceState(null, "", T.chapter ? T.href : here); show(); } }); }
             else { menu(doc.getElementById("modes"), cfg.subject); if (cfg.onHub) cfg.onHub(); }
         }
-        doc.getElementById("modes").addEventListener("click", function (e) { var a = e.target.closest("[data-game]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); root.history.pushState(null, "", a.getAttribute("href")); show(); });
+        doc.getElementById("modes").addEventListener("click", function (e) { var a = e.target.closest("[data-game]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); go(a.getAttribute("href")); });
         root.addEventListener("popstate", show);
         show();
+        return { go: go };
     }
     // Auswahlleiste: options [[wert, text]], merkt sich die Wahl
     function chips(el, options, key, onChange) {

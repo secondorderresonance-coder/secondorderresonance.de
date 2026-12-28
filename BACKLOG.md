@@ -20,6 +20,9 @@
 
 ## P1
 - [x] v3.9.0: teacher feedback: number range grades 1 to 4, halbschriftlich rechnen, grade 13 (G9, LehrplanPLUS Bayern), less text in grades 1 and 2, practice page split into Grundschule / Klasse 5–13 / Studium, broken tile in the course plan
+- [x] v4.1.0: history section with 48 chapters, 235 quiz questions, six games and timeline
+- [ ] Have a history teacher review the 48 chapters (start with grade 9 and Israel/Palestine)
+- [ ] Check the four CodeQL alerts in `lernpfad.html` and `pruefung.html`
 - [x] v4.0.0: subjects geography, chemistry and history with 14 games, audit of all pages, menu button on small phones
 - [x] Correct outdated statements on `schulen.html` and `lehrer.html` ("no server", data processing agreement not needed yet): online accounts run on Supabase since v3.6.0
 - [x] v3.8.0: account required for solving tasks, 3-task trial without account, exams only with account, previews stay visible
@@ -60,6 +63,7 @@
 - [x] Self-assessment follow-up: "Zum Wiederholen" list on the account page (v4.0.0)
 - [ ] Merge or retire the old pages `app/index.html`, `profil.html` and `lernpfad.html`: they repeat newer pages and are German only
 - [ ] Geography part 2: rivers, mountains, seas, climate zones, European Union
+- [ ] History part 2: picture and map sources, longer texts for grades 11 to 13, exam questions with operators
 - [ ] More subjects on `SOR_ROUND`: biology (body, cells), English vocabulary
 - [ ] Yearly update of the World Bank figures (`docs/geografie-daten.md`)
 - [ ] Add a dedicated FEM topic with generators so the L6 "FEM" chip no longer points to the weak-formulation topic (CM-E-34)

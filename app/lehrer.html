@@ -104,9 +104,9 @@
 <script src="./data/courses-hm.js?v=3.3.0"></script>
 <script src="./data/courses-ph.js?v=3.4.0"></script>
 <script src="./data/courses-2.js?v=3.9.0"></script>
-<script src="./data/subjects.js?v=4.0.0"></script>
+<script src="./data/subjects.js?v=4.1.0"></script>
 <script src="./modules/sor-core.js?v=3.6.0"></script>
-<script src="./modules/rewards.js?v=4.0.0"></script>
+<script src="./modules/rewards.js?v=4.1.0"></script>
 <script src="./data/cloud-config.js?v=3.6.0"></script>
 <script src="./modules/sor-cloud.js?v=3.6.0"></script>
 <script src="./modules/sor-nav.js?v=4.0.0"></script>
@@ -195,7 +195,7 @@
 
         var opt = gradeTopics.map(function (t) { return '<option value="' + t.id + '">' + esc(t.topic) + "</option>"; }).join("") +
             (CRS ? CRS.courses.map(function (k) { return '<optgroup label="' + esc(k.title) + '">' + k.lessons.map(function (l) { return '<option value="' + l.id + '">' + esc(l.topic) + "</option>"; }).join("") + "</optgroup>"; }).join("") : "") +
-            [["geografie", $t("Geografie", "Geography")], ["chemie", $t("Chemie: Periodensystem", "Chemistry: periodic table")], ["geschichte", $t("Geschichte", "History")]].map(function (s) { return '<optgroup label="' + s[1] + '">' + SOR_SUBJECTS.of(s[0]).map(function (x) { return '<option value="' + x.id + '">' + esc(x.topic) + "</option>"; }).join("") + "</optgroup>"; }).join("");
+            [["geografie", $t("Geografie", "Geography")], ["chemie", $t("Chemie: Periodensystem", "Chemistry: periodic table")], ["geschichte", $t("Geschichte: Spiele", "History: games")], ["geschichte", $t("Geschichte: Kapitel mit Quiz", "History: chapters with quiz"), true]].map(function (s) { return '<optgroup label="' + s[1] + '">' + SOR_SUBJECTS.of(s[0]).filter(function (x) { return !x.chapter === !s[2]; }).map(function (x) { return '<option value="' + x.id + '">' + esc(x.topic) + "</option>"; }).join("") + "</optgroup>"; }).join("");
         $("clsBody").innerHTML =
             (c.demo ? $t('<p class="notice" style="margin-bottom:1rem"><strong>Demo-Daten.</strong> Namen und Lernstände dieser Klasse sind frei erfunden und zeigen nur, wie das Dashboard mit einer echten Klasse aussieht.</p>', "<p class=\"notice\" style=\"margin-bottom:1rem\"><strong>Demo data.</strong> The names and progress in this class are made up and only show what the dashboard looks like with a real class.</p>") : "") +
             '<div class="card"><div class="chead"><div><h2 style="font-size:1.5rem">' + esc(c.name) + '</h2><p class="muted">' + esc(gradeLabel(c.grade)) + " · " + members.length + $t(" Mitglieder</p></div>", " members</p></div>") +

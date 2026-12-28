@@ -24,9 +24,15 @@ Weltbank, GeoNames und Statistikportal verlangen eine Quellenangabe. Sie steht u
 3. `node tools/subjects-qa.js` und `SOR_LANG=en node tools/subjects-qa.js`.
 4. Jahreszahl unten auf `app/geografie.html` prüfen, Cache-Version in `sw.js` erhöhen.
 
-## Periodensystem und Zeitreise
+## Periodensystem
 - `app/data/elements.js` entsteht mit `python3 tools/build-elements.py` (Zahlenwerte: `mendeleev`, MIT). Deutsche Namen und Alltagsbeispiele sind von Hand geschrieben.
-- `app/data/history.js` ist von Hand gepflegt: 56 Ereignisse mit Jahr, Epoche und einem Satz. `ca: 1` bzw. „um“ kennzeichnet ungefähre Jahre.
+
+## Geschichte
+- `app/data/history.js`: 91 Ereignisse für Zeitstrahl und Spiele. `k` verweist auf das Kapitel, `ca: 1` kennzeichnet ungefähre Jahre, `still: 1` hält ernste Ereignisse aus den Spielen heraus.
+- `app/data/history/*.js`: 48 Kapitel. Der Aufbau steht oben in `altertum.js`. In jeder Frage ist die erste Antwort die richtige, gemischt wird erst im Spiel.
+- Kapitelliste mit Klasse und Titel: `app/data/subjects.js`. Neue Kapitel nur hinten anhängen, sonst verschieben sich die Kennungen `K-GES-1` und so weiter und damit gespeicherte Sterne.
+- Maßstab für die Klassen: „Grundlegende Daten und Begriffe“ im LehrplanPLUS Geschichte, Gymnasium Bayern (Historisches Forum Bayern, Stand 7. April 2025).
+- Kapitel zur Gegenwart (`global`, `nahost`, `europa`) einmal im Jahr auf Aktualität prüfen.
 
 ## Neues Fach anlegen
 1. Themen mit eigener Kennung in `app/data/subjects.js` eintragen (`K-XXX-1` und so weiter), sie gelten dann für Sterne, Konto und Aufträge.

@@ -14,7 +14,7 @@
     // Rechenzeichen und Stellenwerte in gesprochene Wörter übersetzen
     function words(s) {
         var W = en ? { p: " plus ", m: " minus ", t: " times ", d: " divided by ", e: " equals ", g: " blank ", E: " ones", Z: " tens" } : { p: " plus ", m: " minus ", t: " mal ", d: " geteilt durch ", e: " gleich ", g: " Lücke ", E: " Einer", Z: " Zehner" };
-        return s.replace(/\u00a0|\u202f/g, " ").replace(/(\d)\s*(?:Z|T)(?![a-zäöü])/g, "$1" + W.Z).replace(/(\d)\s*(?:E|O)(?![a-zäöü])/g, "$1" + W.E)
+        return s.replace(/(\d)[\u00a0\u202f ](?=\d{3}(?!\d))/g, "$1").replace(/\u00a0|\u202f/g, " ").replace(/(\d)\s*(?:Z|T)(?![a-zäöü])/g, "$1" + W.Z).replace(/(\d)\s*(?:E|O)(?![a-zäöü])/g, "$1" + W.E)
             .replace(/\s*\+\s*/g, W.p).replace(/(^|[\d\s▢])\s*[−–]\s*(?=[\d▢])/g, "$1" + W.m).replace(/\s*·\s*/g, W.t).replace(/(\d)\s*:\s*(?=[\d▢])/g, function (x, a) { return a + W.d; }).replace(/\s*=\s*/g, W.e).replace(/[▢_]+/g, W.g).replace(/\s+/g, " ").trim();
     }
     function say(el) {

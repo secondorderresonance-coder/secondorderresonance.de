@@ -3,17 +3,18 @@
  * ------------------------------------------------------------
  * - Beim Installieren werden die Hauptseiten und alle Skripte, Styles, Schriften und Bilder,
  *   die diese Seiten einbinden, in den Cache gelegt (APP_PAGES).
+ * - Flaggen stehen nur in app/data/geo-data.js, sie werden von dort gelesen.
  * - Seitenaufrufe: zuerst Netz, bei Offline der Cache, sonst offline.html.
  * - Dateien (js, css, Schriften, Bilder): Cache zuerst, im Hintergrund aktualisieren.
  * - Neue Version: CACHE erhöhen, alte Caches werden beim Aktivieren gelöscht.
  * Es werden nur Dateien dieser Website gecacht, keine fremden Anfragen.
  */
-var CACHE = "sor-v4.0.0";
+var CACHE = "sor-v4.1.0";
 var APP_PAGES = [
     "./", "index.html", "offline.html", "schulen.html", "datenschutz.html",
     "app/ueben.html", "app/kurs.html", "app/pruefung.html", "app/klasse.html",
     "app/konto.html", "app/lehrer.html", "app/labor3d.html", "app/karte.html", "app/wunder.html", "app/welt.html",
-    "app/faecher.html", "app/geografie.html", "app/elemente.html", "app/zeitreise.html"
+    "app/faecher.html", "app/geografie.html", "app/elemente.html", "app/geschichte.html"
 ];
 var ASSET_RE = /(?:src|href)=["']([^"'#]+\.(?:js|css|woff2?|png|svg|webp|jpg|json|webmanifest)(?:\?[^"']*)?)["']/g;
 
@@ -39,7 +40,9 @@ self.addEventListener("install", function (event) {
                     });
                 });
             }).catch(function () { return null; });
-        }));
+        }).concat(fetch(absolute("app/data/geo-data.js", scope)).then(function (res) { return res.text(); }).then(function (js) {
+            return Promise.all((js.match(/"f":"[a-z-]+\.(?:svg|webp)"/g) || []).map(function (f) { return cache.add(absolute("app/assets/flags/" + f.slice(5, -1), scope)).catch(function () { return null; }); }));
+        }).catch(function () { return null; })));
     }).then(function () { return self.skipWaiting(); }));
 });
 

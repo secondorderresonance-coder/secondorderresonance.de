@@ -8,7 +8,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm"), root = pat
 const en = process.env.SOR_LANG === "en", errors = [], check = (c, m) => { if (!c) errors.push(m); };
 const win = { $t: (d, e) => en ? e : d, SOR_I18N: { lang: en ? "en" : "de" }, localStorage: { getItem: () => null }, requestAnimationFrame: () => 0, document: { querySelector: () => null }, matchMedia: () => ({ matches: false }) }; win.window = win;
 const ctx = vm.createContext(Object.assign(win, { console }));
-for (const f of ["data/geo-data.js", "data/geo-shapes.js", "data/geo-germany.js", "data/elements.js", "data/history.js", "data/subjects.js", "modules/geo-globe.js", "modules/geo-games.js"]) vm.runInContext(fs.readFileSync(path.join(root, "app", f), "utf8"), ctx, { filename: f });
+for (const f of ["data/geo-data.js", "data/geo-shapes.js", "data/geo-germany.js", "data/elements.js", "data/history.js", "data/history/altertum.js", "data/history/neuzeit.js", "data/history/zeitgeschichte.js", "data/history/laengsschnitte.js", "data/subjects.js", "modules/history-games.js", "modules/geo-globe.js", "modules/geo-games.js"]) vm.runInContext(fs.readFileSync(path.join(root, "app", f), "utf8"), ctx, { filename: f });
 const C = win.SOR_GEO.countries, by = Object.fromEntries(C.map(c => [c.i, c]));
 check(C.length === 196, "Länderzahl " + C.length);
 for (const k of ["i", "de", "en"]) check(new Set(C.map(c => c[k])).size === 196, "doppelt: " + k);
@@ -37,6 +37,33 @@ for (const key of win.SOR_SUBJECTS.of("geografie").map(t => t.key)) for (const r
         if (q.kind === "order") { check(q.items.length === 4, at + " nur " + q.items.length + " Karten"); check(new Set(q.items.map(x => x.val)).size === q.items.length, at + " gleiche Anzeige " + q.items.map(x => x.val)); }
     }
 }
-console.log(`subjects-qa: ${C.length} Länder, ${E.length} Elemente, ${H.events.length} Ereignisse, ${total} Geografie-Aufgaben`);
+// Geschichte: Kapitel vollständig in beiden Sprachen, Spiele liefern eindeutige Aufgaben
+const CH = win.SOR_CHAPTERS, META = win.SOR_SUBJECTS.chapters, ids = Object.keys(CH); let nq = 0, his = 0;
+check(META.length === ids.length && META.every(m => CH[m.ch]), "Kapitelliste passt nicht zu den Inhalten: " + ids.filter(i => !META.some(m => m.ch === i)));
+check(new Set(META.map(m => m.topic)).size === META.length, "Kapiteltitel doppelt");
+const words = x => typeof x === "string" && x.trim().length > 0, dash = x => typeof x === "string" && / [–—-] |;/.test(x);
+for (const id of ids) {
+    const c = CH[id], all = [c.span, c.lead, ...c.s, ...c.b].flat().concat(c.d.map(d => [d[1], d[2]]).flat(), c.q.map(q => [q[0], q[1], ...q[2], ...(q[3] || []), q[4], q[5]]).flat());
+    check(all.every(words), id + ": leerer Text"); check(!all.some(dash), id + ": Gedankenstrich oder Semikolon: " + all.find(dash));
+    check(c.s.length >= 3 && c.s.every(x => x.length === 4) && c.b.length >= 4 && c.b.every(x => x.length === 4) && c.q.length >= 4, id + ": Aufbau");
+    c.q.forEach(q => { nq++; for (const o of [q[2], q[3] || q[2]]) check(o.length === 4 && new Set(o).size === 4, id + ": Antworten " + q[0]); check(q.length === 6, id + ": Felder " + q[0]); });
+    c.d.forEach((d, i) => check(Number.isInteger(d[0]) && d[0] <= 2026 && (!i || d[0] >= c.d[i - 1][0]), id + ": Datum " + d[1]));
+    check(c.q.length + c.b.length + c.d.filter(d => !d[3]).length >= 10, id + ": weniger als 10 verschiedene Aufgaben");
+}
+// Die richtige Antwort darf nicht auffällig oft die längste sein
+for (const k of [2, 3]) { const Q = ids.flatMap(i => CH[i].q.map(q => (q[k] || q[2]).map(x => x.length))), lang = Q.filter(a => a[0] > Math.max(...a.slice(1))).length / Q.length; check(lang < 0.5, "Richtige Antwort zu oft die längste: " + Math.round(lang * 100) + " %"); }
+H.events.forEach(e => check(CH[e.k], "Kapitel fehlt für " + e.de));
+win.SOR_PEOPLE.forEach(p => check(p[4].length === 3 && p[5].length === 3 && [1, 2, 3].includes(p[6]) && ![...p[4], ...p[5]].some(h => p[0].split(" ").some(w => w.length > 4 && h.includes(w))), "Person " + p[0]));
+for (const m of win.SOR_SUBJECTS.of("geschichte")) for (const d of [1, 2, 3]) {
+    const make = win.SOR_HIS_GAMES(m.key, null); let seen = {};
+    for (let i = 0; i < N; i++) {
+        const q = make({ d, i, shuffle, pick, fresh: (l, k) => { let f = l.filter(x => !seen[k(x)]); if (!f.length) { seen = {}; f = l; } const x = pick(f); seen[k(x)] = true; return x; } }), at = m.key + "/" + d; his++;
+        if (/undefined|NaN|\bnull\b/.test([q.q, q.options, q.info, q.clues, (q.items || []).map(x => x.html + x.val)].flat().filter(x => x !== undefined).join("|"))) errors.push(at + " Text: " + q.q);
+        if (q.kind === "choice") { const n = m.key === "frueher" ? 2 : m.key === "person" ? 6 : 4; check(q.options.length === n && new Set(q.options).size === n && q.answer >= 0 && q.answer < n, at + " Antworten: " + strip(q.q)); }
+        else check(q.items.length === 4 && new Set(q.items.map(x => x.v)).size === 4, at + " Karten");
+        if (m.chapter && CH[m.ch].still) check(q.still, at + " still fehlt");
+    }
+}
+console.log(`subjects-qa: ${C.length} Länder, ${E.length} Elemente, ${H.events.length} Ereignisse, ${total} Geografie-Aufgaben, ${ids.length} Kapitel, ${nq} Quizfragen, ${win.SOR_PEOPLE.length} Personen, ${his} Geschichts-Aufgaben`);
 if (errors.length) { [...new Set(errors)].slice(0, 30).forEach(e => console.log(" - " + e)); console.log("\nResult: FAILED"); process.exit(1); }
 console.log("Result: OK");
