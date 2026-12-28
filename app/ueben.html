@@ -13,13 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
 <link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
-<script src="./modules/sor-fx.js?v=3.6.1"></script>
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-en="Practice | Second-Order Resonance">Üben | Second-Order Resonance</title>
 <meta name="description" content="Mathe und Physik üben mit Aufgaben, die sich deinem Stand anpassen: Tipps, Lösungswege, XP, Sterne und Abzeichen. Von Klasse 1 bis zum Master." data-en-content="Practise maths and physics with exercises that adapt to your level: hints, worked solutions, XP, stars and badges. From grade 1 to master's level.">
 <meta name="theme-color" content="#0a0e1c">
 <link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
-<link rel="stylesheet" href="./modules/sor-ui.css?v=3.5.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.0.0">
 <link rel="stylesheet" href="./modules/sor-math.css?v=3.1.0">
 <style>
   .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6rem;align-items:center;margin-bottom:1.8rem}
@@ -34,7 +34,7 @@
   .ring circle{fill:none;stroke-width:6;stroke-linecap:round}
   .ico{flex:0 0 auto;width:52px;height:52px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:rgba(255,255,255,0.05);border:1px solid var(--line)}
   h2.sec{font-size:1.25rem;margin:2rem 0 0.9rem;display:flex;align-items:center;gap:0.7rem}
-  .reco{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.9rem}
+  .reco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0.9rem}
   .reco a{display:flex;flex-direction:column;gap:0.4rem;text-decoration:none;padding:1.1rem 1.2rem;border-radius:18px;border:1px solid var(--line);background:linear-gradient(140deg,rgba(245,197,24,0.07),rgba(255,255,255,0.02));transition:transform .2s,border-color .2s}
   .reco a:hover{transform:translateY(-3px);border-color:rgba(245,197,24,0.5)}
   .reco .why{font-family:'IBM Plex Mono',monospace;font-size:0.64rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--teal)}
@@ -181,6 +181,7 @@
     <div class="sess" id="sessGrid">
       <div class="card qcard" id="qcard">
         <div class="qmeta"><span id="qTopic"></span><span><span data-en="Exercise">Aufgabe</span> <span id="qNo"></span><span class="diff" id="qDiff" title="Schwierigkeit" data-en-title="Difficulty"></span></span></div>
+        <button class="btn btn-ghost btn-sm" id="speak" type="button" hidden>🔊 <span data-en="Read aloud">Vorlesen</span></button>
         <div class="qtext" id="qText" aria-live="polite"></div>
         <form class="answer" id="answer" autocomplete="off"></form>
         <div class="hint" id="hint" hidden></div>
@@ -226,10 +227,12 @@
 <script src="./modules/exercises/ph-3.js?v=3.4.0"></script>
 <script src="./modules/exercises/ph-4.js?v=3.4.0"></script>
 <script src="./modules/sor-core.js?v=3.6.0"></script>
-<script src="./modules/rewards.js?v=3.6.0"></script>
+<script src="./modules/rewards.js?v=4.0.0"></script>
 <script src="./data/cloud-config.js?v=3.6.0"></script>
 <script src="./modules/sor-cloud.js?v=3.6.0"></script>
-<script src="./modules/sor-nav.js?v=3.6.0"></script>
+<script src="./data/subjects.js?v=4.0.0"></script>
+<script src="./modules/sor-speak.js?v=4.0.0"></script>
+<script src="./modules/sor-nav.js?v=4.0.0"></script>
 <script src="./modules/sor-workpad.js?v=3.7.0"></script>
 <script src="./modules/sor-gate.js?v=3.8.0"></script>
 <script>
@@ -284,11 +287,11 @@
             '<div class="card stat"><div class="ico">⭐</div><div><b>' + REW.totalStars(p) + $t(" Sterne", " stars") + "</b><small>" + Object.keys(p.badges).length + $t(" von ", " of ") + REW.BADGES.length + $t(" Abzeichen", " badges") + "</small></div></div>";
 
         // Aufträge
-        var asg = acc ? SOR.school.assignmentsFor(acc.id).filter(function (a) { return TOPIC[a.topicId] && HAS[a.topicId]; }) : [];
+        var asg = acc ? SOR.school.assignmentsFor(acc.id).filter(function (a) { return (TOPIC[a.topicId] && HAS[a.topicId]) || SOR_SUBJECTS.byId(a.topicId); }) : [];
         $("assignWrap").hidden = !asg.length;
         $("assign").innerHTML = asg.map(function (a) {
             var m = p.mastery[a.topicId], s = m ? REW.stars(m.score) : 0;
-            return '<a href="' + sessionHref(a.topicId) + '"><span class="why">' + esc(a.className) + (a.due ? $t(" · bis ", " · due ") + esc(a.due.split("-").reverse().join(".")) : "") + "</span><strong>" + esc(TOPIC[a.topicId].topic) + "</strong>" + NAV.stars(s) + "</a>";
+            var game = SOR_SUBJECTS.byId(a.topicId); return '<a href="' + (game ? game.href : sessionHref(a.topicId)) + '"><span class="why">' + esc(a.className) + (a.due ? $t(" · bis ", " · due ") + esc(a.due.split("-").reverse().join(".")) : "") + "</span><strong>" + esc((game || TOPIC[a.topicId]).topic) + "</strong>" + NAV.stars(s) + "</a>";
         }).join("");
 
         // Empfehlungen
@@ -430,6 +433,7 @@
         $("qNo").textContent = (S.idx + 1) + " / " + S.total;
         $("qDiff").innerHTML = [1, 2, 3].map(function (i) { return '<i class="' + (i <= S.q.difficulty ? "on" : "") + '"></i>'; }).join("");
         $("qText").innerHTML = S.q.q;
+        if (window.SOR_SPEAK) { SOR_SPEAK.stop(); $("speak").hidden = !(isEarly(topic) && SOR_SPEAK.ready()); }
         $("hint").hidden = true; $("hint").innerHTML = "";
         $("feedback").innerHTML = "";
         if (pad) { pad.reset(); pad.el.hidden = isEarly(topic); }
@@ -557,6 +561,7 @@
         if (ev.key === "Enter") { if (S.done) { ev.preventDefault(); advance(); } else if (S.q.a.type !== "choice" && ev.target.tagName === "INPUT") { ev.preventDefault(); submitInputs(); } return; }
         if (!S.done && S.q.a.type === "choice" && /^[1-4]$/.test(ev.key)) { var b = $("answer").querySelector('[data-i="' + (Number(ev.key) - 1) + '"]'); if (b && !b.disabled) b.click(); }
     });
+    $("speak").addEventListener("click", function () { SOR_SPEAK.say($("qText")); });
     $("quit").addEventListener("click", function () {
         if (S && S.results.length && !window.confirm($t("Übung wirklich beenden? Deine bisherigen XP bleiben erhalten.", "End this practice? The XP you earned so far is kept."))) return;
         location.href = back || "ueben.html";

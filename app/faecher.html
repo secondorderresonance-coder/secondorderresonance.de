@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="./modules/i18n.js?v=3.1.0"></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/app/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/app/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/app/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="SOR Mathe">
+<script src="./modules/pwa.js?v=3.2.0"></script>
+<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Subjects | Second-Order Resonance">Fächer | Second-Order Resonance</title>
+<meta name="description" content="Alle Fächer bei Second-Order Resonance: Mathe, Physik und Technik, Geografie, Chemie und Geschichte." data-en-content="All subjects at Second-Order Resonance: maths, physics and engineering, geography, chemistry and history.">
+<meta name="theme-color" content="#0a0e1c">
+<link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.0.0">
+<link rel="stylesheet" href="./modules/sor-round.css?v=4.0.0">
+<style>
+  .hero h1{font-size:clamp(2rem,4.6vw,3.2rem);margin:0.4rem 0 0.5rem}
+  .hero p{color:var(--soft);max-width:44rem;margin-bottom:1.4rem}
+  .sec-t{font-size:1.35rem;margin:2.4rem 0 0.9rem}
+  .src{margin-top:2rem;color:var(--muted);font-size:0.85rem;line-height:1.6}
+  .subs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem}
+  .sub{position:relative;display:grid;gap:0.5rem;align-content:start;text-decoration:none;color:var(--text);padding:1.5rem;border-radius:22px;border:1px solid var(--line);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,transparent),var(--card) 60%);transition:transform .18s,border-color .18s}
+  .sub:hover{transform:translateY(-4px);border-color:var(--c)}
+  .sub i{font-style:normal;font-size:2.2rem;line-height:1.1;color:var(--c)}
+  .sub h2{font-size:1.35rem}.sub p{color:var(--soft)}
+  .sub .new{position:absolute;top:1.2rem;right:1.2rem;font:600 0.7rem 'IBM Plex Mono',monospace;letter-spacing:0.1em;text-transform:uppercase;color:#0a0e1c;background:var(--c);border-radius:99px;padding:0.25rem 0.65rem}
+</style>
+</head>
+<body>
+<div id="sorHeader" data-page="faecher"></div>
+<main class="wrap">
+  <div class="hero">
+    <div class="kicker" data-en="Subjects">Fächer</div>
+    <h1 data-en="What do you want to <span class=&quot;serif&quot; style=&quot;color:var(--accent)&quot;>learn</span>?">Was willst du <span class="serif" style="color:var(--accent)">lernen</span>?</h1>
+    <p data-en="XP, stars and your streak count across all subjects.">XP, Sterne und Lernserie zählen über alle Fächer hinweg.</p>
+  </div>
+  <div class="subs" id="subs"></div>
+</main>
+
+<script src="./modules/sor-core.js?v=4.0.0"></script>
+<script src="./modules/rewards.js?v=4.0.0"></script>
+<script src="./data/cloud-config.js?v=3.6.0"></script>
+<script src="./modules/sor-cloud.js?v=3.6.0"></script>
+<script src="./modules/sor-gate.js?v=4.0.0"></script>
+<script src="./data/subjects.js?v=4.0.0"></script>
+<script src="./modules/sor-nav.js?v=4.0.0"></script>
+<script>
+(function () {
+    "use strict";
+    if (window.SOR_I18N) SOR_I18N.apply();
+    if (window.SOR_FX) SOR_FX.setContext({ level: 3 });
+    document.getElementById("subs").innerHTML = SOR_SUBJECTS.list.map(function (s) { return '<a class="sub" href="' + s.href + '" style="--c:' + s.color + '">' + (s.isNew ? '<span class="new">' + $t("Neu", "New") + "</span>" : "") + '<i aria-hidden="true">' + s.icon + "</i><h2>" + s.title + "</h2><p>" + s.text + "</p></a>"; }).join("");
+})();
+</script>
+</body>
+</html>

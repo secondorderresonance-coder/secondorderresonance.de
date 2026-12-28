@@ -172,7 +172,7 @@
     // ---------- Maskottchen Resi (Kinderstufe) ----------
     var resiEl = null, resiTimer = null;
     var SAY = {
-        hello: ["Hallo, ich bin Resi, die Welle! Tipp mich an.|Schön, dass du da bist!|Lust auf eine Runde Rechnen?", "Hi, I am Resi the wave! Tap me.|Great to see you!|Fancy a round of maths?"],
+        hello: ["Hallo, ich bin Resi, die Welle! Tipp mich an.|Schön, dass du da bist!|Lust auf eine Runde?", "Hi, I am Resi the wave! Tap me.|Great to see you!|Fancy a round?"],
         cheer: ["Juhu, richtig!|Super gemacht!|Du bist spitze!|Weiter so!|Wow, das ging schnell!", "Yay, correct!|Well done!|You are great!|Keep going!|Wow, that was quick!"],
         oops: ["Nicht schlimm, gleich nochmal!|Fehler helfen beim Lernen.|Schau dir den Weg an, dann klappt es.", "No problem, try again!|Mistakes help you learn.|Look at the steps, then it works."],
         tap: ["Hihi, das kitzelt!|Wusstest du? Eine Welle hat Berge und Täler.|Null ist die einzige Zahl, die weder plus noch minus ist.|Ein Kreis hat unendlich viele Ecken. Oder keine?|Ich schwinge am liebsten in Resonanz!|10 mal 10 ist 100. Leicht zu merken!", "Hehe, that tickles!|Did you know? A wave has crests and troughs.|Zero is the only number that is neither plus nor minus.|A circle has infinitely many corners. Or none?|I love swinging in resonance!|10 times 10 is 100. Easy to remember!"]
@@ -194,7 +194,7 @@
         doc.body.appendChild(resiEl);
         resiEl.querySelector(".fx-resi-body").addEventListener("click", function () { resi("tap"); });
         resiEl.querySelector(".fx-resi-x").addEventListener("click", function () { write("sor-resi-off", "1"); mountResi(); });
-        setTimeout(function () { resi("hello"); }, 900);
+        if (!/[?&]spiel=/.test(location.search)) setTimeout(function () { resi("hello"); }, 900);
     }
     function resi(kind) {
         if (!resiEl) return;

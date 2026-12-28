@@ -13,13 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
 <link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
-<script src="./modules/sor-fx.js?v=3.6.1"></script>
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-en="Account and badges | Second-Order Resonance">Konto und Abzeichen | Second-Order Resonance</title>
 <meta name="description" content="Dein Lernkonto: Stufe, Lernserie, Abzeichen, Klassen und deine Daten." data-en-content="Your learning account: level, streak, badges, classes and your data.">
 <meta name="theme-color" content="#0a0e1c">
 <link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
-<link rel="stylesheet" href="./modules/sor-ui.css?v=3.5.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.0.0">
 <style>
   .auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.9fr);gap:2.4rem;align-items:center;margin-top:1rem}
   .auth h1{font-size:clamp(2rem,4.2vw,3rem);margin:0.5rem 0 0.8rem}
@@ -123,7 +123,7 @@
     <div class="cols">
       <div class="grid">
         <div class="card"><h2 class="sec" data-en="Badges">Abzeichen</h2><div class="bgrid" id="badges"></div></div>
-        <div class="card"><h2 class="sec" data-en="Mastery">Meisterschaft</h2><div id="mastery"></div></div>
+        <div class="card"><h2 class="sec" data-en="Mastery">Meisterschaft</h2><div id="mastery"></div><div id="again" hidden></div></div>
       </div>
       <div class="grid">
         <div class="card"><h2 class="sec" data-en="This week">Diese Woche</h2><div class="week" id="week"></div></div>
@@ -156,19 +156,21 @@
 <script src="./data/courses-hm.js?v=3.3.0"></script>
 <script src="./data/courses-ph.js?v=3.4.0"></script>
 <script src="./data/courses-2.js?v=3.9.0"></script>
+<script src="./data/subjects.js?v=4.0.0"></script>
+<script src="./modules/sor-workpad.js?v=3.7.0"></script>
 <script src="./modules/sor-core.js?v=3.6.0"></script>
-<script src="./modules/rewards.js?v=3.6.0"></script>
+<script src="./modules/rewards.js?v=4.0.0"></script>
 <script src="./data/cloud-config.js?v=3.6.0"></script>
 <script src="./data/cities.js?v=3.6.0"></script>
 <script src="./modules/sor-cloud.js?v=3.6.0"></script>
-<script src="./modules/sor-nav.js?v=3.6.0"></script>
+<script src="./modules/sor-nav.js?v=4.0.0"></script>
 <script>
 (function () {
     "use strict";
     if (window.SOR_I18N) SOR_I18N.apply();
     if (window.SOR_PWA) SOR_PWA.mount(document.getElementById("pwaBox"));
     var REW = window.SOR_REWARDS, NAV = window.SOR_NAV, esc = NAV.esc, COV = window.SOR_COVERAGE, $ = function (id) { return document.getElementById(id); };
-    var TOPIC = {}; COV.school.concat(COV.engineering).concat(window.SOR_COURSES ? SOR_COURSES.lessons : []).forEach(function (e) { TOPIC[e.id] = e; });
+    var TOPIC = {}; COV.school.concat(COV.engineering).concat(window.SOR_COURSES ? SOR_COURSES.lessons : []).concat(SOR_SUBJECTS.topics).forEach(function (e) { TOPIC[e.id] = e; });
 
     function setTab(reg) { $("tabLogin").setAttribute("aria-selected", String(!reg)); $("tabReg").setAttribute("aria-selected", String(reg)); $("loginForm").hidden = reg; $("regForm").hidden = !reg; }
     $("tabLogin").addEventListener("click", function () { setTab(false); });
@@ -236,7 +238,11 @@
         $("kpis").innerHTML = [[p.xp.toLocaleString($t("de-DE", "en-GB")), $t("XP gesamt", "XP in total")], ["🔥 " + p.streak.count, $t("Tage Lernserie", "day streak")], [REW.totalStars(p) + " ⭐", $t("Sterne", "stars")], [acc100 + " %", $t("Trefferquote", "accuracy")]].map(function (k) { return '<div class="kpi"><b>' + k[0] + "</b><small>" + k[1] + "</small></div>"; }).join("");
         $("badges").innerHTML = REW.BADGES.map(function (b) { var on = !!p.badges[b.id]; return '<div class="bdg ' + (on ? "on" : "off") + '"><i>' + b.icon + "</i><strong>" + esc(b.title) + "</strong><small>" + esc(b.text) + "</small></div>"; }).join("");
         var ids = Object.keys(p.mastery).sort(function (a, b) { return p.mastery[b].score - p.mastery[a].score; });
-        $("mastery").innerHTML = ids.length ? ids.slice(0, 12).map(function (id) { return '<div class="mrow"><a href="ueben.html?thema=' + encodeURIComponent(id) + '" style="text-decoration:none">' + esc(TOPIC[id] ? TOPIC[id].topic : id) + "</a>" + NAV.stars(REW.stars(p.mastery[id].score)) + "</div>"; }).join("") : $t('<p class="muted">Noch keine Themen geübt. <a href="ueben.html">Leg los</a> und sammle deine ersten Sterne.</p>', "<p class=\"muted\">No topics practised yet. <a href=\"ueben.html\">Get started</a> and collect your first stars.</p>");
+        $("mastery").innerHTML = ids.length ? ids.slice(0, 12).map(function (id) { return '<div class="mrow"><a href="' + (TOPIC[id] && TOPIC[id].href || "ueben.html?thema=" + encodeURIComponent(id)) + '" style="text-decoration:none">' + esc(TOPIC[id] ? TOPIC[id].topic : id) + "</a>" + NAV.stars(REW.stars(p.mastery[id].score)) + "</div>"; }).join("") : $t('<p class="muted">Noch keine Themen geübt. <a href="ueben.html">Leg los</a> und sammle deine ersten Sterne.</p>', "<p class=\"muted\">No topics practised yet. <a href=\"ueben.html\">Get started</a> and collect your first stars.</p>");
+        // Themen, bei denen die letzte Selbsteinschätzung nicht "Ja" war (sor-workpad.js)
+        var rev = window.SOR_WORKPAD ? SOR_WORKPAD.needsReview().filter(function (x) { return TOPIC[x.id]; }).slice(0, 5) : [];
+        $("again").hidden = !rev.length;
+        $("again").innerHTML = '<h3 style="font-size:1rem;margin:1.2rem 0 0.4rem">' + $t("Zum Wiederholen", "Worth repeating") + "</h3>" + rev.map(function (x) { return '<div class="mrow"><a href="ueben.html?thema=' + encodeURIComponent(x.id) + '" style="text-decoration:none">' + esc(TOPIC[x.id].topic) + '</a><span class="muted" style="font-size:0.85rem">' + $t("noch unsicher", "still unsure") + "</span></div>"; }).join("");
         // Woche
         var days = [], d = new Date(), i, max = 1, names = $t("So|Mo|Di|Mi|Do|Fr|Sa", "Sun|Mon|Tue|Wed|Thu|Fri|Sat").split("|");
         for (i = 6; i >= 0; i -= 1) { var x = new Date(d); x.setDate(d.getDate() - i); var k = x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2), v = p.daily[k] ? p.daily[k].xp : 0; days.push([names[x.getDay()], v]); max = Math.max(max, v); }

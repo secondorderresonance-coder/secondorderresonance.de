@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
 <link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
-<script src="./modules/sor-fx.js?v=3.6.1"></script>
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lernarchiv | Second-Order Resonance</title>
     <meta name="description" content="Skalierbares Mathe-Lernarchiv mit Levelstruktur, Aufgabenbrowser und 30-Fragen-Einstufungstest.">
@@ -199,12 +199,12 @@
 
         button {
             cursor: pointer;
-            background: var(--accent);
-            border-color: var(--accent);
+            background: #c32a46;
+            border-color: #c32a46;
             font-weight: 600;
         }
 
-        button:hover { background: #ff5a78; }
+        button:hover { background: #d63a56; }
 
         .task-list {
             display: grid;
@@ -632,7 +632,7 @@
                         <label class="variant-toggle"><input type="checkbox" id="showVariants"> Varianten zeigen</label>
                         <button type="button" class="ghost-btn" id="copyFilterLinkBtn">Filter-Link kopieren</button>
                     </div>
-                    <div class="task-list" id="taskList"></div>
+                    <div class="task-list" id="taskList" tabindex="0" role="region" aria-label="Aufgabenliste"></div>
                 </div>
                 <div class="detail card" id="taskDetail">
                     <h3>Aufgabendetail</h3>

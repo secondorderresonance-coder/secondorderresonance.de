@@ -13,13 +13,13 @@
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
 <link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
-<script src="./modules/sor-fx.js?v=3.6.1"></script>
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-en="Class dashboard for teachers | Second-Order Resonance">Klassen-Dashboard für Lehrkräfte | Second-Order Resonance</title>
 <meta name="description" content="Klassen anlegen, Aufträge vergeben und den Lernstand je Thema sehen: das Dashboard für Lehrkräfte." data-en-content="Create classes, set assignments and see progress per topic: the dashboard for teachers.">
 <meta name="theme-color" content="#0a0e1c">
 <link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
-<link rel="stylesheet" href="./modules/sor-ui.css?v=3.5.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.0.0">
 <style>
   .intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:2.2rem;align-items:center;margin-top:1rem}
   .intro h1{font-size:clamp(2rem,4.2vw,3rem);margin:0.5rem 0 0.8rem}
@@ -104,18 +104,19 @@
 <script src="./data/courses-hm.js?v=3.3.0"></script>
 <script src="./data/courses-ph.js?v=3.4.0"></script>
 <script src="./data/courses-2.js?v=3.9.0"></script>
+<script src="./data/subjects.js?v=4.0.0"></script>
 <script src="./modules/sor-core.js?v=3.6.0"></script>
-<script src="./modules/rewards.js?v=3.6.0"></script>
+<script src="./modules/rewards.js?v=4.0.0"></script>
 <script src="./data/cloud-config.js?v=3.6.0"></script>
 <script src="./modules/sor-cloud.js?v=3.6.0"></script>
-<script src="./modules/sor-nav.js?v=3.6.0"></script>
+<script src="./modules/sor-nav.js?v=4.0.0"></script>
 <script>
 (function () {
     "use strict";
     var REW = window.SOR_REWARDS, NAV = window.SOR_NAV, esc = NAV.esc, COV = window.SOR_COVERAGE, $ = function (id) { return document.getElementById(id); };
     if (window.SOR_I18N) SOR_I18N.apply();
     var CRS = window.SOR_COURSES;
-    var TOPIC = {}; COV.school.concat(COV.engineering).concat(CRS ? CRS.lessons : []).forEach(function (e) { TOPIC[e.id] = e; });
+    var TOPIC = {}; COV.school.concat(COV.engineering).concat(CRS ? CRS.lessons : []).concat(SOR_SUBJECTS.topics).forEach(function (e) { TOPIC[e.id] = e; });
     var DEMO_TEACHER = "demo:lehrkraft", active = null;
     var bands = []; COV.engineering.forEach(function (e) { if (bands.indexOf(e.band) === -1) bands.push(e.band); });
     function gradeLabel(g) { return typeof g === "number" ? $t("Klasse ", "Grade ") + g : (g || $t("ohne Jahrgang", "no grade")); }
@@ -193,7 +194,8 @@
         var hard = cols.map(function (t) { var pr = members.filter(function (m) { return m.p.mastery[t]; }); return { t: t, n: pr.length, avg: pr.length ? pr.reduce(function (s, m) { return s + m.p.mastery[t].score; }, 0) / pr.length : null }; }).filter(function (x) { return x.n >= Math.max(1, Math.ceil(members.length / 4)); }).sort(function (a, b) { return a.avg - b.avg; }).slice(0, 3);
 
         var opt = gradeTopics.map(function (t) { return '<option value="' + t.id + '">' + esc(t.topic) + "</option>"; }).join("") +
-            (CRS ? CRS.courses.map(function (k) { return '<optgroup label="' + esc(k.title) + '">' + k.lessons.map(function (l) { return '<option value="' + l.id + '">' + esc(l.topic) + "</option>"; }).join("") + "</optgroup>"; }).join("") : "");
+            (CRS ? CRS.courses.map(function (k) { return '<optgroup label="' + esc(k.title) + '">' + k.lessons.map(function (l) { return '<option value="' + l.id + '">' + esc(l.topic) + "</option>"; }).join("") + "</optgroup>"; }).join("") : "") +
+            [["geografie", $t("Geografie", "Geography")], ["chemie", $t("Chemie: Periodensystem", "Chemistry: periodic table")], ["geschichte", $t("Geschichte", "History")]].map(function (s) { return '<optgroup label="' + s[1] + '">' + SOR_SUBJECTS.of(s[0]).map(function (x) { return '<option value="' + x.id + '">' + esc(x.topic) + "</option>"; }).join("") + "</optgroup>"; }).join("");
         $("clsBody").innerHTML =
             (c.demo ? $t('<p class="notice" style="margin-bottom:1rem"><strong>Demo-Daten.</strong> Namen und Lernstände dieser Klasse sind frei erfunden und zeigen nur, wie das Dashboard mit einer echten Klasse aussieht.</p>', "<p class=\"notice\" style=\"margin-bottom:1rem\"><strong>Demo data.</strong> The names and progress in this class are made up and only show what the dashboard looks like with a real class.</p>") : "") +
             '<div class="card"><div class="chead"><div><h2 style="font-size:1.5rem">' + esc(c.name) + '</h2><p class="muted">' + esc(gradeLabel(c.grade)) + " · " + members.length + $t(" Mitglieder</p></div>", " members</p></div>") +
@@ -211,7 +213,7 @@
             $t('<div class="card"><h2 class="sec">Schwierigste Themen</h2>', "<div class=\"card\"><h2 class=\"sec\">Hardest topics</h2>") + (hard.length ? hard.map(function (h) { return '<div class="att"><span>' + esc(TOPIC[h.t].topic) + '</span><small style="color:var(--muted)">Ø ' + Math.round(h.avg) + $t(" von 100</small></div>", " of 100</small></div>"); }).join("") : $t('<p class="muted" style="font-size:0.92rem">Noch zu wenig Daten.</p>', "<p class=\"muted\" style=\"font-size:0.92rem\">Not enough data yet.</p>")) + "</div>" +
             "</div></div>" +
             (c.demo ? "" : $t('<div class="card" style="margin-top:1.2rem"><h2 class="sec">Lernstände von anderen Geräten übernehmen</h2><p class="muted" style="font-size:0.92rem;margin-bottom:0.8rem">Schülerinnen und Schüler üben auf ihrem eigenen Gerät und erzeugen im Konto unter „Lernstand an Lehrkraft senden“ einen Link mit dem Klassencode <strong>', "<div class=\"card\" style=\"margin-top:1.2rem\"><h2 class=\"sec\">Import progress from other devices</h2><p class=\"muted\" style=\"font-size:0.92rem;margin-bottom:0.8rem\">Students practise on their own device and, in their account under “Send progress to your teacher”, create a link with the class code <strong>") + esc(c.code) + $t('</strong>. Öffnen Sie den Link hier im Browser oder fügen Sie ihn ein. Ein neuer Link desselben Kindes ersetzt den alten Stand.</p><form class="inline" id="impForm" style="grid-template-columns:minmax(0,1fr) auto"><input class="input" id="impCode" placeholder="Link oder Code einfügen" aria-label="Link oder Code mit Lernstand" required><button class="btn btn-primary btn-sm" type="submit">Übernehmen</button></form><div id="impMsg" class="muted" style="font-size:0.88rem" role="status"></div></div>', "</strong>. Open the link here in this browser or paste it. A new link from the same student replaces the old progress.</p><form class=\"inline\" id=\"impForm\" style=\"grid-template-columns:minmax(0,1fr) auto\"><input class=\"input\" id=\"impCode\" placeholder=\"Paste link or code\" aria-label=\"Link or code with progress\" required><button class=\"btn btn-primary btn-sm\" type=\"submit\">Import</button></form><div id=\"impMsg\" class=\"muted\" style=\"font-size:0.88rem\" role=\"status\"></div></div>")) +
-            $t('<p class="dim" style="font-size:0.85rem;margin-top:1.4rem">Hinweis: Es gibt keinen Server. Klassen und Lernstände liegen nur in diesem Browser. Der Beitrittscode funktioniert direkt auf diesem Gerät, von anderen Geräten kommen Lernstände per Link. Eine automatische Synchronisierung ist technisch vorbereitet, aber noch nicht aktiv.</p>', "<p class=\"dim\" style=\"font-size:0.85rem;margin-top:1.4rem\">Note: there is no server. Classes and progress are stored only in this browser. The join code works directly on this device, progress from other devices arrives by link. Automatic sync is technically prepared but not active yet.</p>");
+            $t('<p class="dim" style="font-size:0.85rem;margin-top:1.4rem">Hinweis: Klassen und die hier gezeigten Lernstände liegen nur in diesem Browser. Der Beitrittscode funktioniert direkt auf diesem Gerät, von anderen Geräten kommen Lernstände per Link. Online-Konten speichern den eigenen Fortschritt auf einem Server in Frankfurt, Klassen werden noch nicht online abgeglichen.</p>', "<p class=\"dim\" style=\"font-size:0.85rem;margin-top:1.4rem\">Note: classes and the progress shown here are stored only in this browser. The join code works directly on this device, progress from other devices arrives by link. Online accounts store personal progress on a server in Frankfurt, classes are not synced online yet.</p>");
         var imp = $("impForm"); if (imp) imp.addEventListener("submit", function (ev) { ev.preventDefault(); importShare($("impCode").value, c.id); });
 
         $("copyCode").addEventListener("click", function () { if (navigator.clipboard) navigator.clipboard.writeText(c.code).then(function () { NAV.toast($t("📋 <span>Code ", "📋 <span>Code ") + esc(c.code) + $t(" kopiert.</span>", " copied.</span>")); }, function () {}); });
