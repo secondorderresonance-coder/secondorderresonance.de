@@ -2,7 +2,7 @@
   "id": "./?app=sor",
   "name": "Second-Order Resonance",
   "short_name": "SOR Mathe",
-  "description": "Mathe und Physik üben von Klasse 1 bis zum Studium: Aufgaben mit Lösungsweg, Grundkurse, Prüfungstrainer und 3D-Labor.",
+  "description": "Mathe und Physik üben von Klasse 1 bis zum Studium, dazu Geografie, Chemie und Geschichte als Lernspiele.",
   "lang": "de",
   "dir": "ltr",
   "start_url": "./app/ueben.html?source=app",
@@ -21,6 +21,7 @@
   ],
   "shortcuts": [
     { "name": "Üben", "url": "./app/ueben.html?source=app", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Geografie", "url": "./app/geografie.html?source=app", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] },
     { "name": "Kurse", "url": "./app/kurs.html?source=app", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] },
     { "name": "Prüfungstrainer", "url": "./app/pruefung.html?source=app", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] },
     { "name": "3D-Labor", "url": "./app/labor3d.html?source=app", "icons": [{ "src": "assets/app/icon-192.png", "sizes": "192x192" }] }

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="./modules/i18n.js?v=3.1.0"></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/app/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/app/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/app/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="SOR Mathe">
+<script src="./modules/pwa.js?v=3.2.0"></script>
+<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Geography: countries, capitals, flags | Second-Order Resonance">Geografie: Länder, Hauptstädte, Flaggen | Second-Order Resonance</title>
+<meta name="description" content="Geografie spielend lernen: drehbarer Globus mit 196 Ländern, Hauptstädte, Flaggen, Einwohner, Fläche, Bruttoinlandsprodukt und Bundesländer." data-en-content="Learn geography by playing: a spinning globe with 196 countries, capitals, flags, population, area, GDP and the German states.">
+<meta name="theme-color" content="#0a0e1c">
+<link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.0.0">
+<link rel="stylesheet" href="./modules/sor-round.css?v=4.0.0">
+<style>
+  .hero h1{font-size:clamp(2rem,4.6vw,3.2rem);margin:0.4rem 0 0.5rem}
+  .hero p{color:var(--soft);max-width:44rem;margin-bottom:1.4rem}
+  .sec-t{font-size:1.35rem;margin:2.4rem 0 0.9rem}
+  .gx{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:1.2rem;align-items:start}
+  .gx-stage{position:relative;height:min(74vh,620px)}
+  .gx-tip{position:absolute;pointer-events:none;background:rgba(10,14,28,0.94);border:1px solid var(--line2);border-radius:10px;padding:0.3rem 0.6rem;font-size:0.88rem;white-space:nowrap;transform:translate(-50%,-150%);opacity:0;transition:opacity .12s}
+  .gx-side{display:grid;gap:1rem}
+  .fc{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:1.1rem}
+  .fc-h{display:flex;gap:0.9rem;align-items:center;margin-bottom:0.7rem}.fc-h .flag{width:84px;flex:0 0 auto}
+  .fc-h h2{font-size:1.35rem}
+  .fc dl{display:grid;grid-template-columns:auto 1fr;gap:0.45rem 1rem;font-size:0.95rem}
+  .fc dt{color:var(--muted)}.fc dd{text-align:right;font-weight:600}
+  .fc .nb{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.8rem}
+  .fc .nb button,.rank button{font:inherit;color:var(--text);cursor:pointer}
+  .fc .nb button{font-size:0.86rem;padding:0.4rem 0.75rem;border-radius:999px;border:1px solid var(--line2);background:var(--card)}
+  .rank{display:grid;gap:0.3rem}
+  .rank button{display:grid;grid-template-columns:1.6rem 1fr auto;gap:0.6rem;text-align:left;padding:0.5rem 0.7rem;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,0.03);position:relative;overflow:hidden}
+  .rank button:hover{border-color:var(--accent)}
+  .rank button::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:rgba(53,224,196,0.13)}
+  .rank span{position:relative}.rank span:last-child{font-family:'IBM Plex Mono',monospace;font-size:0.85rem;color:var(--accent)}
+  .legend{display:flex;align-items:center;gap:0.6rem;font-size:0.8rem;color:var(--muted);margin-top:0.6rem}
+  .legend i{flex:1;max-width:220px;height:8px;border-radius:99px;background:linear-gradient(90deg,#17323f,#1f6f73,#35e0c4,#f5c518)}
+  .flag.mini{width:44px!important;border-radius:5px}
+  .de-map{display:block;width:100%;height:min(62vh,560px);margin:0 auto 0.8rem}
+  .de-map path{fill:#24505a;stroke:#0a0e1c;stroke-width:1.4;stroke-linejoin:round;transition:fill .15s}
+  .de-map path[role=button]{cursor:pointer}.de-map path[role=button]:hover{filter:brightness(1.35)}
+  .de-map path:focus-visible{outline:none;stroke:#f5c518;stroke-width:3.5}
+  .src{margin-top:2.6rem;color:var(--muted);font-size:0.85rem;line-height:1.6}
+  @media (max-width:980px){.gx{grid-template-columns:1fr}.gx-stage{height:56vh}}
+</style>
+</head>
+<body>
+<div id="sorHeader" data-page="faecher"></div>
+<main class="wrap">
+  <div id="hub">
+    <div class="hero">
+      <div class="kicker" data-en="Geography">Geografie</div>
+      <h1 data-en="Once around the <span class=&quot;serif&quot; style=&quot;color:var(--accent)&quot;>world</span>">Einmal um die <span class="serif" style="color:var(--accent)">Welt</span></h1>
+      <p data-en="196 countries, eight games. Pick a region and start.">196 Länder, acht Spiele. Wähle eine Region und leg los.</p>
+    </div>
+    <div class="filters" id="region" role="group" aria-label="Region" data-en-aria-label="Region"></div>
+    <div class="filters" id="diff" role="group" aria-label="Schwierigkeit" data-en-aria-label="Difficulty"></div>
+    <div id="modes"></div>
+
+    <h2 class="sec-t" data-en="Explore the globe">Globus entdecken</h2>
+    <div class="filters" id="metric" role="group" aria-label="Einfärben nach" data-en-aria-label="Colour by"></div>
+    <div class="gx">
+      <div>
+        <div class="gx-stage"><canvas id="globe" role="application" aria-label="Globus. Pfeiltasten drehen, Plus und Minus zoomen, Enter wählt das Land in der Mitte." data-en-aria-label="Globe. Arrow keys rotate, plus and minus zoom, Enter picks the country in the centre."></canvas><div class="gx-tip" id="tip"></div>
+          <div class="zoom"><button type="button" id="zin" aria-label="Vergrößern" data-en-aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Verkleinern" data-en-aria-label="Zoom out">−</button></div></div>
+        <div class="legend" id="legend" hidden><span data-en="low">wenig</span><i></i><span data-en="high">viel</span></div>
+      </div>
+      <div class="gx-side">
+        <div class="field"><label for="search" data-en="Search a country">Land suchen</label><input class="input" id="search" list="names" autocomplete="off" placeholder="z. B. Portugal" data-en-placeholder="e.g. Portugal"><datalist id="names"></datalist></div>
+        <div class="fc" id="fact" aria-live="polite"></div>
+        <div class="fc" id="rankBox" hidden><h3 id="rankT" style="font-size:1.05rem;margin-bottom:0.7rem"></h3><div class="rank" id="rank"></div></div>
+      </div>
+    </div>
+    <p class="src" data-en="Population and GDP: World Bank (CC BY 4.0), mostly 2025. Area and neighbours: GeoNames (CC BY 4.0), some values updated. Borders: Natural Earth. German states: Statistikportal des Bundes und der Länder. Flags: flag-icons (MIT). The list covers the 193 UN members plus Vatican City, Palestine and Kosovo. Some borders and statuses are disputed; the map follows the view common in Germany and does not take a position. Taiwan and other areas are shown on the map but not asked in the games.">Einwohner und BIP: Weltbank (CC BY 4.0), überwiegend 2025. Fläche und Nachbarländer: GeoNames (CC BY 4.0), einzelne Werte aktualisiert. Grenzen: Natural Earth. Bundesländer: Statistikportal des Bundes und der Länder. Flaggen: flag-icons (MIT). Die Liste umfasst die 193 UN-Mitglieder sowie Vatikanstadt, Palästina und Kosovo. Manche Grenzen und Statusfragen sind umstritten. Die Karte folgt der in Deutschland üblichen Darstellung und bezieht keine Position. Taiwan und andere Gebiete sind auf der Karte zu sehen, werden in den Spielen aber nicht abgefragt.</p>
+  </div>
+  <div id="play" hidden></div>
+</main>
+
+<script src="./modules/sor-core.js?v=4.0.0"></script>
+<script src="./modules/rewards.js?v=4.1.0"></script>
+<script src="./data/cloud-config.js?v=3.6.0"></script>
+<script src="./modules/sor-cloud.js?v=3.6.0"></script>
+<script src="./modules/sor-gate.js?v=4.0.0"></script>
+<script src="./data/subjects.js?v=4.1.0"></script>
+<script src="./data/geo-data.js?v=4.0.0"></script>
+<script src="./data/geo-shapes.js?v=4.0.0"></script>
+<script src="./data/geo-germany.js?v=4.0.0"></script>
+<script src="./modules/geo-globe.js?v=4.0.0"></script>
+<script src="./modules/geo-games.js?v=4.0.0"></script>
+<script src="./modules/sor-round.js?v=4.1.0"></script>
+<script src="./modules/sor-nav.js?v=4.0.0"></script>
+<script>
+(function () {
+    "use strict";
+    if (window.SOR_I18N) SOR_I18N.apply();
+    var F = SOR_GEO_FMT, C = SOR_GEO.countries, $ = function (i) { return document.getElementById(i); }, esc = SOR_NAV.esc, en = SOR_I18N.lang === "en";
+    if (window.SOR_FX) SOR_FX.setContext({ level: 2 });
+    var region = SOR_ROUND.chips($("region"), [["W", $t("Ganze Welt", "Whole world")]].concat(Object.keys(F.CT).map(function (k) { return [k, F.CT[k]]; })), "sor-geo-region", function (v) { var p = F.VIEW[v]; if (globe) globe.spinTo(p[0], p[1], p[2]); if (metric) paint(); });
+    var diff = SOR_ROUND.chips($("diff"), [["0", $t("Passt sich an", "Adapts to you")], ["1", $t("Leicht", "Easy")], ["2", $t("Mittel", "Medium")], ["3", $t("Schwer", "Hard")]], "sor-geo-diff");
+    var globe = null, sel = "DEU", colors = {}, metric = SOR_ROUND.chips($("metric"), [["", $t("Kontinente", "Continents")]].concat(["p", "a", "d", "g", "k"].map(function (k) { return [k, F.M[k].label]; })), "sor-geo-metric", paint);
+    var CONT = { EU: "#3b6fa8", AS: "#8a5a9e", AF: "#b0713a", NA: "#2f7f72", SA: "#5c8a3a", OC: "#a34d5e" }, RAMP = [[23, 50, 63], [31, 111, 115], [53, 224, 196], [245, 197, 24]];
+    function ramp(x) { var p = Math.max(0, Math.min(0.9999, x)) * 3, i = Math.floor(p), f = p - i; return "rgb(" + [0, 1, 2].map(function (k) { return Math.round(RAMP[i][k] + (RAMP[i + 1][k] - RAMP[i][k]) * f); }).join() + ")"; }
+    function paint() {
+        var k = metric.get(), X = F.M[k], r = region.get(), list = C.filter(function (c) { return r === "W" || c.ct === r; });
+        colors = {};
+        if (!X) C.forEach(function (c) { colors[c.i] = CONT[c.ct]; });
+        else {
+            var v = C.filter(X.get).map(function (c) { return Math.log(X.get(c)); }).sort(function (a, b) { return a - b; }), lo = v[Math.floor(v.length * 0.05)], hi = v[Math.floor(v.length * 0.98)];
+            C.forEach(function (c) { var x = X.get(c); colors[c.i] = x ? ramp((Math.log(x) - lo) / (hi - lo)) : "#2a3040"; });
+            var top = list.filter(X.get).sort(function (a, b) { return X.get(b) - X.get(a); }).slice(0, 10), max = X.get(top[0]);
+            $("rankT").textContent = "Top 10: " + X.label + (r === "W" ? "" : " (" + F.CT[r] + ")");
+            $("rank").innerHTML = top.map(function (c, i) { return '<button type="button" data-id="' + c.i + '" style="--w:' + (X.get(c) / max * 100).toFixed(1) + '%"><span>' + (i + 1) + "</span><span>" + esc(F.name(c)) + "</span><span>" + X.fmt(X.get(c)) + "</span></button>"; }).join("");
+        }
+        $("rankBox").hidden = $("legend").hidden = !X;
+        mark();
+    }
+    function mark() { var o = {}; Object.keys(colors).forEach(function (k) { o[k] = colors[k]; }); if (sel) o[sel] = "#f8fafc"; if (globe) globe.colors(o, "#33415c"); }
+    function fact(id) {
+        var c = F.by[id], M = F.M;
+        if (!c) { $("fact").innerHTML = "<strong>" + esc(globe.name(id)) + '</strong><p class="muted" style="margin-top:0.4rem;font-size:0.92rem">' + $t("Zu diesem Gebiet gibt es keinen Steckbrief. Es ist kein UN-Mitglied oder gehört zu einem anderen Staat.", "There is no profile for this area. It is not a UN member or belongs to another country.") + "</p>"; return; }
+        var row = function (a, b) { return "<dt>" + a + "</dt><dd>" + b + "</dd>"; };
+        $("fact").innerHTML = '<div class="fc-h">' + F.flag(c) + "<div><h2>" + esc(F.name(c)) + '</h2><span class="muted">' + F.CT[c.ct] + "</span></div></div><dl>" + row($t("Hauptstadt", "Capital"), esc(F.cap(c)) + (c.q === 0 ? " *" : "")) + row(M.p.label + (c.py ? " (" + c.py + ")" : ""), M.p.fmt(c.p)) + row(M.a.label, M.a.fmt(c.a)) + row($t("Dichte", "Density"), M.d.fmt(M.d.get(c))) +
+            (c.g ? row(M.g.label + " (" + c.gy + ")", M.g.fmt(c.g)) + row(M.k.label, M.k.fmt(M.k.get(c))) : row(M.g.label, $t("keine aktuellen Zahlen", "no recent figures"))) + "</dl>" + (c.cn ? '<p class="muted" style="font-size:0.88rem;margin-top:0.7rem">' + (c.q === 0 ? "* " : "") + esc(c.cn[en ? 1 : 0]) + "</p>" : "") +
+            (c.n.length ? '<div class="nb" aria-label="' + $t("Nachbarländer", "Neighbours") + '">' + c.n.map(function (i) { return '<button type="button" data-id="' + i + '">' + esc(F.name(F.by[i])) + "</button>"; }).join("") + "</div>" : "");
+    }
+    function choose(id, fly) { sel = id; fact(id); mark(); if (fly) globe.focus(id); }
+    document.querySelector(".gx-side").addEventListener("click", function (e) { var b = e.target.closest("[data-id]"); if (b) choose(b.getAttribute("data-id"), true); });
+    $("names").innerHTML = C.map(function (c) { return '<option value="' + esc(F.name(c)) + '">'; }).join("");
+    $("search").addEventListener("input", function () { var v = SOR_ROUND.norm(this.value), c = v && C.filter(function (x) { return SOR_ROUND.norm(F.name(x)) === v; })[0]; if (c) choose(c.i, true); });
+    $("search").addEventListener("keydown", function (e) { if (e.key !== "Enter") return; var v = SOR_ROUND.norm(this.value), c = v && C.filter(function (x) { return SOR_ROUND.norm(F.name(x)).indexOf(v) === 0; })[0]; if (c) { this.value = F.name(c); choose(c.i, true); } });
+    $("zin").onclick = function () { globe.zoomBy(1.5); }; $("zout").onclick = function () { globe.zoomBy(1 / 1.5); };
+    function hub() {
+        if (!globe) {
+            globe = SOR_GLOBE.create($("globe"), { onPick: function (id) { if (id) choose(id); }, onHover: function (id, x, y) { var tp = $("tip"); tp.style.opacity = id ? 1 : 0; if (id) { tp.textContent = globe.name(id); tp.style.left = x + "px"; tp.style.top = y + "px"; } } });
+            $("globe").sorGlobe = globe; fact(sel); paint(); var p = F.VIEW[region.get()]; globe.spinTo(p[0], p[1], p[2]);
+        }
+    }
+    SOR_ROUND.page({ subject: "geografie", make: function (k) { return SOR_GEO_GAMES(k, region.get()); }, difficulty: function () { return +diff.get(); }, onHub: hub });
+})();
+</script>
+</body>
+</html>

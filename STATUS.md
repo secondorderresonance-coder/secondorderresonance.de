@@ -1,7 +1,7 @@
 # STATUS
 
 ## Current version
-- `v3.9.0`
+- `v4.1.0`
 
 ## Current state
 The repository now includes a scalable archive foundation for a 6-level learning platform, a working 30-question placement test flow, and 30.000 archive tasks (5.000 per level) for this iteration.
@@ -37,7 +37,69 @@ Current implementation status:
 - Lernstrasse app launches now use exact archive level/sublevel/topic filters, so road lessons cannot fall back into unrelated general app questions.
 - A documented curriculum coverage matrix now maps German Klasse 1-12 school topics onto the L1-L3 archive sublevel taxonomy, with identified taxonomy gaps tracked as follow-up P2 tasks.
 
-## Last completed task (v3.9.0)
+## Last completed task (v4.1.0)
+User request (28.12.2026): add a large history section that covers everything from school and more, with quiz questions.
+
+### Changes in this iteration
+- `app/zeitreise.html` (not published yet) became `app/geschichte.html`: chapter list with grade filter, chapter view (`?kapitel=`), six games and the timeline.
+- 48 chapters in German and English: short text, key dates, key terms and an own quiz. Grades 6 to 10 follow the "Grundlegende Daten und Begriffe" of the Bavarian LehrplanPLUS (Gymnasium), plus topics of grades 11 to 13 and extra topics (Mesopotamia, Alexander, African empires, inventions).
+- 235 written questions. The chapter quiz mixes them with questions on terms and dates. New games: history quiz, key terms, "Wer war's?" with 44 people. Timeline extended from 56 to 91 events, each linked to its chapter.
+- Serious topics (Nazi era, war, Holocaust, resistance, Israel and Palestine) run without confetti and mascot and do not appear in the mixed games.
+- Chapters count for stars and XP (`K-GES-1` to `K-GES-48`), can be assigned by teachers, new badge "Chronist".
+- Review comment on PR #46: flags are now stored for offline use.
+- Leaving a round no longer puts it into the browser history, so "back" does not restart it.
+
+### Files touched
+- New: `app/data/history/altertum.js`, `neuzeit.js`, `zeitgeschichte.js`, `laengsschnitte.js`, `app/modules/history-games.js`
+- Changed: `app/geschichte.html`, `app/data/history.js`, `app/data/subjects.js`, `app/modules/sor-round.js`, `sor-speak.js`, `rewards.js`, `app/lehrer.html`, `index.html`, `sw.js`, `tools/subjects-qa.js`, `docs/geografie-daten.md`
+
+### Validation
+- `subjects-qa` in German and English: structure, both languages complete, four different answers, enough questions per chapter, correct answer is the longest one in fewer than half of the questions. All other QA scripts OK.
+- Playwright: all 48 chapters opened at 1280 and 390 px, chapter quiz and all games played to the end, no page errors, axe without findings, offline mode checked.
+- The chapter list was compared with the official list of basic dates and terms for grades 6 to 10.
+
+### Blocker / note
+- The texts were written by AI and checked for consistency, but not by a history teacher. Please have a teacher read them, first the chapters on grade 9 and on Israel and Palestine.
+- CodeQL marks four places in `lernpfad.html` and `pruefung.html` ("DOM text reinterpreted as HTML"). This iteration did not change that code. Not analysed in depth yet.
+
+### Next logical step
+- Review by a history teacher, then class sync (P1).
+
+## Previous task (v4.0.0)
+User request (28.12.2026): check every part of the site and improve it, add more school subjects (start with a geography game), propose next steps.
+
+### Changes in this iteration
+- New subject overview `app/faecher.html`, linked first in the navigation and from a new homepage section.
+- Geography `app/geografie.html`: own rotating globe (canvas, no library), 196 countries, 8 games (find, recognise, capitals, flags, more or less, order, detective, German states), region and difficulty filter, explorer with 5 colour maps, country profile and top 10.
+- Chemistry `app/elemente.html`: periodic table with 118 elements and 3 games. History `app/zeitreise.html`: timeline with 56 events and 3 games.
+- The games use the existing XP, stars, streak and access gate (3 tasks without account). Teachers can assign them. Two new badges.
+- Read-aloud button for grades 1 and 2 (only voices stored on the device).
+- "Zum Wiederholen" list on the account page.
+- Audit fixes:
+  - The menu button was cut off on phones up to 390 px (homepage) and 360 px (all pages with the shared header). Cards were wider than the screen at 320 px.
+  - Wrong statements corrected: "no server", "all exercises without account" (homepage, `schulen.html`, `lehrer.html`, `datenschutz.html`).
+  - The Brevo commit `1f7c578` was pushed after PR #41 had been merged and never reached `main`. The live privacy page therefore still names Resend. Now included.
+  - Contrast, missing labels and keyboard focus on `schulen.html`, `lernarchiv.html`, `lernpfad.html` and `app/index.html`.
+- sw cache `sor-v4.0.0`.
+
+### Files touched
+- New: `app/faecher.html`, `geografie.html`, `elemente.html`, `zeitreise.html`, `app/data/subjects.js`, `geo-data.js`, `geo-shapes.js`, `geo-germany.js`, `elements.js`, `history.js`, `app/modules/geo-globe.js`, `geo-games.js`, `sor-round.js`, `sor-round.css`, `sor-speak.js`, `app/assets/flags/`, `tools/geo/`, `tools/build-elements.py`, `tools/subjects-qa.js`, `docs/geografie-daten.md`
+- Changed: navigation, rewards, `sor-ui.css`, `sor-fx.js`, account, teacher and practice page, homepage, `schulen.html`, `datenschutz.html`, `sw.js`, `manifest.webmanifest`, `supabase/setup.sql` and `docs/supabase-setup.md` (Brevo commit)
+
+### Validation
+- All `tools/*-qa.js` OK, `subjects-qa` and `exercise-qa` in German and English.
+- Playwright: all 14 games played to the end in German (1280 px) and English (390 px) without page errors. All pages checked in both languages at 1280 and 390 px with axe, and at 320 and 360 px for controls outside the screen.
+- Capitals compared with GeoNames, sums of the German states compared with the official total.
+
+### Blocker / note
+- Not testable from the build environment: real sign-in against Supabase and mail delivery through Brevo.
+- `app/index.html`, `lernarchiv.html`, `lernpfad.html` and `profil.html` are still German only.
+- World Bank figures need a yearly update, see `docs/geografie-daten.md`.
+
+### Next logical step
+- Class sync over the online account, so that teachers see progress across devices. See P1.
+
+## Previous task (v3.9.0)
 User request (23.12.2026): work in the feedback of two teachers (primary school, general review).
 
 ### Changes in this iteration
@@ -152,7 +214,7 @@ User request: implement all proposed extensions and explain how to create the Su
 - Database script `supabase/setup.sql`:
   - `profiles` with row level security, and a trigger that validates input
   - `delete_my_account()`, and anonymous `globe_points()` that counts confirmed accounts per city
-  - an owner mail via Resend with name, role, class, city and time (no e-mail address, no progress)
+  - an owner mail via Brevo (EU) with name, role, class, city and time (no e-mail address, no progress)
 - Globe `app/welt.html`: rotating dot globe from Natural Earth land data, light beams per city, top list with fly-to. Offline only Munich is lit.
 - `app/data/cities.js` (150 cities plus country-only options), a privacy policy section "Online-Konto (freiwillig)", the guide `docs/supabase-setup.md`, and the globe in the "More" menu.
 

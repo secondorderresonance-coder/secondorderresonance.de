@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="./modules/i18n.js?v=3.1.0"></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/app/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/app/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/app/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="SOR Mathe">
+<script src="./modules/pwa.js?v=3.2.0"></script>
+<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Periodic table with games | Second-Order Resonance">Periodensystem mit Spielen | Second-Order Resonance</title>
+<meta name="description" content="Interaktives Periodensystem mit 118 Elementen, Verwendung im Alltag und drei Lernspielen." data-en-content="Interactive periodic table with 118 elements, everyday uses and three learning games.">
+<meta name="theme-color" content="#0a0e1c">
+<link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.0.0">
+<link rel="stylesheet" href="./modules/sor-round.css?v=4.0.0">
+<style>
+  .hero h1{font-size:clamp(2rem,4.6vw,3.2rem);margin:0.4rem 0 0.5rem}
+  .hero p{color:var(--soft);max-width:44rem;margin-bottom:1.4rem}
+  .sec-t{font-size:1.35rem;margin:2.4rem 0 0.9rem}
+  .src{margin-top:2rem;color:var(--muted);font-size:0.85rem;line-height:1.6}
+  .pse{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px}
+  .pse button{font:inherit;min-width:0;aspect-ratio:1/1.08;padding:3px 2px;border-radius:7px;border:1px solid color-mix(in srgb,var(--k) 55%,transparent);background:color-mix(in srgb,var(--k) 20%,#0c1226);color:var(--text);cursor:pointer;display:grid;align-content:center;justify-items:center;line-height:1.1;transition:transform .12s}
+  .pse button small{font:500 0.6rem 'IBM Plex Mono',monospace;color:#cdd4e6}
+  .pse button b{font:700 clamp(0.72rem,1.5vw,1.15rem) 'Space Grotesk',sans-serif}
+  .pse button:hover{transform:scale(1.12);z-index:2;position:relative}
+  .pse button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:1px}
+  .pse.dim button:not(.on){opacity:0.22}
+  .pse button.right{background:#1f8f5f;border-color:#4ade80}.pse button.wrong{background:#a12b42;border-color:#e94560}.pse button.sol{background:#f5c518;color:#0a0e1c}.pse button.sol small{color:#0a0e1c}
+  .pse.blind b{visibility:hidden}.pse.blind .right b,.pse.blind .wrong b,.pse.blind .sol b{visibility:visible}
+  .pse .gap{grid-column:1/-1;height:8px}
+  .swipe{display:none;color:var(--muted);font-size:0.85rem;text-align:center;margin-bottom:0.4rem}
+  @media (max-width:700px){.swipe{display:block}}
+  .pse-w{overflow-x:auto;padding:4px 2px 10px}.pse-w .pse{min-width:640px}
+  .cats{display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.9rem}
+  .cats button{font:inherit;font-size:0.85rem;color:var(--text);display:inline-flex;align-items:center;gap:0.45rem;padding:0.4rem 0.8rem;border-radius:999px;border:1px solid var(--line2);background:var(--card);cursor:pointer}
+  .cats button::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--k)}
+  .cats button[aria-pressed="true"]{border-color:var(--accent);background:rgba(245,197,24,0.12)}
+  .el{display:grid;grid-template-columns:auto 1fr;gap:1.2rem;align-items:center;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:1.1rem;margin-bottom:1rem}
+  .el .t{width:104px;height:112px;border-radius:16px;display:grid;place-content:center;justify-items:center;border:2px solid var(--k);background:color-mix(in srgb,var(--k) 22%,#0c1226)}
+  .el .t b{font:700 2.5rem 'Space Grotesk',sans-serif;line-height:1}.el .t small{font-family:'IBM Plex Mono',monospace;color:#cdd4e6}
+  .el h2{font-size:1.5rem}.el p{color:var(--soft);margin-top:0.25rem}
+  @media (max-width:560px){.el{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="sorHeader" data-page="faecher"></div>
+<main class="wrap">
+  <div id="hub">
+    <div class="hero">
+      <div class="kicker" data-en="Chemistry">Chemie</div>
+      <h1 data-en="Everything is made of <span class=&quot;serif&quot; style=&quot;color:var(--accent)&quot;>elements</span>">Alles besteht aus <span class="serif" style="color:var(--accent)">Elementen</span></h1>
+      <p data-en="118 elements, three games. Tap an element to find out where you meet it in everyday life.">118 Elemente, drei Spiele. Tippe ein Element an und finde heraus, wo es dir im Alltag begegnet.</p>
+    </div>
+    <div class="filters" id="diff" role="group" aria-label="Schwierigkeit" data-en-aria-label="Difficulty"></div>
+    <div id="modes"></div>
+    <h2 class="sec-t" data-en="Explore the periodic table">Periodensystem entdecken</h2>
+    <div class="el" id="el" aria-live="polite"></div>
+    <p class="swipe" data-en="← swipe sideways →">← zur Seite wischen →</p>
+    <div class="pse-w"><div class="pse" id="table"></div></div>
+    <div class="cats" id="cats" role="group" aria-label="Kategorien" data-en-aria-label="Categories"></div>
+    <p class="muted" style="margin-top:1.4rem"><a href="kurs.html?k=chem" data-en="Continue with the chemistry course →">Weiter mit dem Chemie-Kurs →</a></p>
+    <p class="src" data-en="Atomic masses and years of discovery: mendeleev database. For elements without stable isotopes the mass number of a long-lived isotope is given.">Atommassen und Entdeckungsjahre: Datenbank mendeleev. Bei Elementen ohne stabile Isotope steht die Massenzahl eines langlebigen Isotops.</p>
+  </div>
+  <div id="play" hidden></div>
+</main>
+
+<script src="./modules/sor-core.js?v=4.0.0"></script>
+<script src="./modules/rewards.js?v=4.1.0"></script>
+<script src="./data/cloud-config.js?v=3.6.0"></script>
+<script src="./modules/sor-cloud.js?v=3.6.0"></script>
+<script src="./modules/sor-gate.js?v=4.0.0"></script>
+<script src="./data/subjects.js?v=4.1.0"></script>
+<script src="./data/elements.js?v=4.0.0"></script>
+<script src="./modules/sor-round.js?v=4.1.0"></script>
+<script src="./modules/sor-nav.js?v=4.0.0"></script>
+<script>
+(function () {
+    "use strict";
+    if (window.SOR_I18N) SOR_I18N.apply();
+    var E = SOR_ELEMENTS, $ = function (i) { return document.getElementById(i); }, en = SOR_I18N.lang === "en", nm = function (e) { return en ? e.en : e.de; };
+    if (window.SOR_FX) SOR_FX.setContext({ level: 3 });
+    var K = { nm: ["#4ade80", $t("Nichtmetalle", "Nonmetals")], ng: ["#a78bfa", $t("Edelgase", "Noble gases")], ha: ["#2dd4bf", $t("Halogene", "Halogens")], hm: ["#facc15", $t("Halbmetalle", "Metalloids")], ak: ["#f87171", $t("Alkalimetalle", "Alkali metals")], ea: ["#fb923c", $t("Erdalkalimetalle", "Alkaline earth metals")], um: ["#60a5fa", $t("Übergangsmetalle", "Transition metals")], me: ["#94a3b8", $t("Andere Metalle", "Other metals")], la: ["#f472b6", $t("Lanthanoide", "Lanthanides")], ac: ["#c084fc", $t("Actinoide", "Actinides")], un: ["#64748b", $t("Eigenschaften kaum erforscht", "Properties barely known")] };
+    var ONE = { nm: $t("Nichtmetall", "nonmetal"), ng: $t("Edelgas", "noble gas"), ha: $t("Halogen", "halogen"), hm: $t("Halbmetall", "metalloid"), ak: $t("Alkalimetall", "alkali metal"), ea: $t("Erdalkalimetall", "alkaline earth metal"), um: $t("Übergangsmetall", "transition metal"), me: $t("Metall", "metal"), la: $t("Lanthanoid", "lanthanide"), ac: $t("Actinoid", "actinide"), un: $t("kaum erforscht", "barely studied") };
+    function tableHtml() {
+        var cell = function (e, col, row) { return '<button type="button" data-z="' + e.z + '" style="--k:' + K[e.k][0] + ";grid-column:" + col + ";grid-row:" + row + '" aria-label="' + e.z + " " + nm(e) + '"><small>' + e.z + "</small><b>" + e.s + "</b></button>"; };
+        return E.map(function (e) { return e.g ? cell(e, e.g, e.p) : cell(e, 3 + e.z - (e.k === "la" ? 57 : 89), e.k === "la" ? 9 : 10); }).join("") + '<div class="gap" style="grid-row:8"></div>';
+    }
+    function num(x) { return x.toLocaleString(en ? "en-GB" : "de-DE", { maximumFractionDigits: 3 }); }
+    function place(e) { return e.g ? $t("Gruppe ", "group ") + e.g + ", " + $t("Periode ", "period ") + e.p : $t("Periode ", "period ") + e.p; }
+    function info(e) { return "<strong>" + nm(e) + " (" + e.s + ")</strong>: " + $t("Ordnungszahl ", "atomic number ") + e.z + ", " + ONE[e.k] + ", " + place(e) + "." + (e.u ? " " + e.u[en ? 1 : 0] + "." : ""); }
+    var sel = null, cat = null;
+    function show(z) {
+        var e = sel = E[z - 1]; $("el").style.setProperty("--k", K[e.k][0]);
+        $("el").innerHTML = '<div class="t"><small>' + e.z + "</small><b>" + e.s + "</b><small>" + num(e.m) + "</small></div><div><h2>" + nm(e) + "</h2><p>" + ONE[e.k].charAt(0).toUpperCase() + ONE[e.k].slice(1) + ", " + place(e) + (e.r ? $t(", radioaktiv", ", radioactive") : "") + (e.y ? $t(". Entdeckt ", ". Discovered in ") + e.y : "") + ".</p>" + (e.u ? '<p style="color:var(--text)">' + e.u[en ? 1 : 0] + ".</p>" : "") + "</div>";
+        $("table").querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-z") === z); });
+    }
+    $("table").innerHTML = tableHtml(); show(6);
+    $("table").onclick = function (ev) { var b = ev.target.closest("[data-z]"); if (b) show(+b.getAttribute("data-z")); };
+    function drawCats() {
+        $("cats").innerHTML = Object.keys(K).map(function (k) { return '<button type="button" data-k="' + k + '" style="--k:' + K[k][0] + '" aria-pressed="' + (cat === k) + '">' + K[k][1] + "</button>"; }).join("");
+        $("table").classList.toggle("dim", !!cat); $("table").querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", E[+b.getAttribute("data-z") - 1].k === cat); });
+    }
+    $("cats").onclick = function (ev) { var b = ev.target.closest("[data-k]"); if (b) { var k = b.getAttribute("data-k"); cat = cat === k ? null : k; drawCats(); } }; drawCats();
+    var diff = SOR_ROUND.chips($("diff"), [["0", $t("Passt sich an", "Adapts to you")], ["1", $t("Leicht", "Easy")], ["2", $t("Mittel", "Medium")], ["3", $t("Alle Elemente", "All elements")]], "sor-pse-diff");
+    var key = function (e) { return e.z; }, pool = function (d) { return E.filter(function (e) { return e.lv <= d; }); };
+    function wrong(ctx, e, k) { // zuerst Elemente mit gleichem Anfangsbuchstaben, sie werden am ehesten verwechselt
+        var P = pool(Math.max(ctx.d, e.lv)).filter(function (x) { return x !== e; }), a = ctx.shuffle(P.filter(function (x) { return x.s[0] === e.s[0] || nm(x)[0] === nm(e)[0] || x.s[0] === nm(e)[0]; })).slice(0, 2);
+        return a.concat(ctx.shuffle(P.filter(function (x) { return a.indexOf(x) === -1; }))).slice(0, k);
+    }
+    function ch(ctx, q, e, html) { var all = ctx.shuffle([e].concat(wrong(ctx, e, 3))); return { q: q, kind: "choice", options: all.map(html), answer: all.indexOf(e), info: info(e) }; }
+    var GAMES = {
+        symbol: function (ctx) {
+            var e = ctx.fresh(pool(ctx.d), key), r = Math.random();
+            if (ctx.d > 1 && r < 0.3) return { q: $t("Welches Symbol hat ", "What is the symbol for ") + "<em>" + nm(e) + "</em>?", kind: "text", accept: [e.s], info: info(e) };
+            return r < 0.65 ? ch(ctx, $t("Welches Element hat das Symbol ", "Which element has the symbol ") + "<em>" + e.s + "</em>?", e, nm) : ch(ctx, $t("Welches Symbol hat ", "What is the symbol for ") + "<em>" + nm(e) + "</em>?", e, function (x) { return "<strong>" + x.s + "</strong>"; });
+        },
+        platz: function (ctx) {
+            var e = ctx.fresh(pool(ctx.d).filter(function (x) { return x.g; }), key);
+            return { q: $t("Tippe auf ", "Tap ") + "<em>" + nm(e) + "</em>" + (ctx.d === 1 ? "" : $t(" (Gruppe ", " (group ") + e.g + ")"), kind: "custom", info: info(e), mount: function (el, api) {
+                el.innerHTML = '<p class="swipe">' + $t("← zur Seite wischen →", "← swipe sideways →") + '</p><div class="pse-w"><div class="pse' + (ctx.d === 1 ? "" : " blind") + '">' + tableHtml() + "</div></div>"; var tries = 0, over = false;
+                el.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-label", b.getAttribute("data-z")); });
+                el.onclick = function (ev) {
+                    var b = ev.target.closest("[data-z]"); if (!b || over || b.classList.contains("wrong")) return; var z = +b.getAttribute("data-z");
+                    if (z === e.z) { over = true; b.classList.add("right"); api.done(true, tries === 0); return; }
+                    b.classList.add("wrong"); tries += 1;
+                    if (tries === 1) { api.say($t("Das ist <strong>", "That is <strong>") + nm(E[z - 1]) + $t("</strong>. Noch ein Versuch! Tipp: ", "</strong>. One more try! Hint: ") + ONE[e.k] + ", " + $t("Periode ", "period ") + e.p + "."); return; }
+                    over = true; el.querySelector('[data-z="' + e.z + '"]').classList.add("sol"); api.done(false, false);
+                };
+            } };
+        },
+        steckbrief: function (ctx) {
+            var e = ctx.fresh(E.filter(function (x) { return x.u && x.lv <= Math.max(2, ctx.d); }), key), q = ch(ctx, $t("Welches Element ist das?", "Which element is this?"), e, nm);
+            q.open = ctx.d === 1 ? 2 : 1; q.clues = ["🔬 " + $t("Das steckt drin: ", "Where you find it: ") + e.u[en ? 1 : 0] + ".", "📍 " + ONE[e.k].charAt(0).toUpperCase() + ONE[e.k].slice(1) + ", " + place(e) + ".", "🔢 " + $t("Ordnungszahl ", "Atomic number ") + e.z + ": " + e.z + $t(" Protonen im Kern.", " protons in the nucleus."), "🔤 " + $t("Symbol: ", "Symbol: ") + e.s];
+            return q;
+        }
+    };
+    SOR_ROUND.page({ subject: "chemie", make: function (k) { return GAMES[k]; }, difficulty: function () { return +diff.get(); } });
+})();
+</script>
+</body>
+</html>

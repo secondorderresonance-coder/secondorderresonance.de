@@ -78,6 +78,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:0.92rem}
   .sor-bar{gap:0.6rem}
   .wrap{padding:1.4rem 1rem 4rem}
 }
+/* Schmale Handys: der Menüknopf darf nie aus dem Bild rutschen */
+@media (max-width:400px){
+  .sor-bar{gap:0.45rem;padding-left:0.85rem;padding-right:0.85rem}
+  .sor-brand{gap:0.45rem;font-size:0.9rem}
+  .sor-status{gap:0.4rem}
+}
+@media (max-width:350px){.sor-brand span{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
 
 /* Integralzeichen mit gestapelten Grenzen: <span class="int"><span class="sym">∫</span><span class="lim"><sup>b</sup><sub>a</sub></span></span> */
