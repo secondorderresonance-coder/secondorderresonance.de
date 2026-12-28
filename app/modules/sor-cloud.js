@@ -16,6 +16,10 @@
  *   SOR_CLOUD.sync()                   -> Lernstand zusammenführen und hochladen
  *   SOR_CLOUD.deleteAccount()
  *   SOR_CLOUD.globe()                  -> Promise<{ total, points: [{ city, n }] }>
+ *   SOR_CLOUD.kid                      -> Konto ohne E-Mail (Anmelde-Code), braucht supabase/klassen.sql
+ *       kid.available()                -> Promise<bool>, ob die Funktionen in der Datenbank eingerichtet sind
+ *       kid.create(nick, grade) / kid.signIn(code) -> Promise<{ ok, code, error }>, kid.code() -> Code oder null
+ *   SOR_CLOUD.rpc(name, werte)         -> Promise<{ ok, status, json }>, Aufruf einer Datenbankfunktion (sor-class.js)
  * Der lokale Spiegel (SOR.accounts.adopt) sorgt dafür, dass Belohnungen, Klassen und Profil unverändert funktionieren.
  */
 (function (root) {
@@ -25,6 +29,8 @@
     var SKEY = "sor-cloud-session", t = function (de, en) { return root.$t ? root.$t(de, en) : de; };
     function store() { return root.SOR && SOR.storage ? SOR.storage : { get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* privat */ } }, remove: function (k) { try { localStorage.removeItem(k); } catch (e) { /* privat */ } } }; }
     var session = store().get(SKEY);
+    var KID = "sor-kid", kid = store().get(KID); if (!kid || !kid.code || !kid.id) kid = null;
+    function rpc(name, args) { return token().then(function (tk) { return call("/rest/v1/rpc/" + name, { method: "POST", token: tk, body: args || {} }); }); }
 
     function headers(token, extra) {
         var h = { apikey: KEY, "Content-Type": "application/json" };
@@ -80,21 +86,22 @@
         return out;
     }
     var pushTimer = null, syncing = false;
-    function localKey() { return session && session.user ? String(session.user.email).toLowerCase() : null; }
+    function localKey() { return kid ? kid.id : session && session.user ? String(session.user.email).toLowerCase() : null; }
     function push() {
         var k = localKey(); if (!k || !root.SOR_REWARDS || !SOR.accounts || SOR.accounts.key() !== k) return Promise.resolve(false);
         var p = SOR_REWARDS.raw(k); p.extra = collectExtra();
+        if (kid) return rpc("kid_save", { p_code: kid.code, p_progress: p }).then(function (r) { return r.ok && r.json === true; });
         return updateProfile({ progress: p });
     }
-    // Zusätzliche lokale Fortschritte, die mitwandern (Mathe-Wunder, Tagesaufgaben, Reisepass)
-    var EXTRA_KEYS = ["sor-wonders", "sor-daily-v1", "sor-passport-v1"];
+    // Zusätzliche lokale Fortschritte, die mitwandern (Mathe-Wunder, Tagesaufgaben, Reisepass, Lernlisten)
+    var EXTRA_KEYS = ["sor-wonders", "sor-daily-v1", "sor-passport-v1", "sor-lists-v1"];
     function collectExtra() { var o = {}; EXTRA_KEYS.forEach(function (k) { try { var v = localStorage.getItem(k); if (v) o[k] = JSON.parse(v); } catch (e) { /* ignorieren */ } }); return o; }
     function applyExtra(o) { if (!o) return; EXTRA_KEYS.forEach(function (k) { if (!o[k]) return; try { var cur = JSON.parse(localStorage.getItem(k) || "null"); var merged = cur && typeof cur === "object" && !Array.isArray(cur) ? Object.assign({}, o[k], cur) : o[k]; localStorage.setItem(k, JSON.stringify(merged)); } catch (e) { /* ignorieren */ } }); }
     function sync() {
         if (syncing) return Promise.resolve(false); syncing = true;
-        return profile().then(function (pr) {
+        return (kid ? kidProfile() : profile()).then(function (pr) {
             if (!pr) return false;
-            var acc = SOR.accounts.adopt({ email: session.user.email, displayName: pr.display_name, role: pr.role, grade: pr.grade });
+            var acc = SOR.accounts.adopt({ email: localKey(), kid: !!kid, displayName: pr.display_name, role: pr.role, grade: pr.grade });
             var k = acc.id; if (SOR_REWARDS.adoptGuest) SOR_REWARDS.adoptGuest(k); var local = SOR_REWARDS.raw(k), merged = mergeProgress(local, pr.progress && pr.progress.xp !== undefined ? pr.progress : null);
             applyExtra(merged.extra); delete merged.extra;
             SOR_REWARDS.replace(k, merged);
@@ -102,7 +109,38 @@
             return push();
         }).then(function (r) { syncing = false; return r; }, function () { syncing = false; return false; });
     }
-    if (enabled && root.addEventListener) root.addEventListener("sor-progress", function () { if (!session || syncing) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); });
+    if (enabled && root.addEventListener) root.addEventListener("sor-progress", function () { if ((!session && !kid) || syncing) return; clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500); });
+
+    // ---------- Konto ohne E-Mail ----------
+    // Der Code ist zugleich Anmeldung und Schlüssel zum Lernstand. Auf dem Server liegt nur sein Hash.
+    function cleanCode(c) { return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+    var kidClasses = null;
+    function kidProfile() {
+        return rpc("kid_load", { p_code: kid.code }).then(function (r) {
+            if (r.ok && r.json === null) { dropKid(); if (root.SOR) SOR.accounts.logout(); return null; }   // Konto gelöscht oder Code erneuert
+            if (!r.ok || !r.json) return null;
+            kidClasses = r.json.classes || []; return { display_name: r.json.nick, role: "schueler", grade: r.json.grade, progress: r.json.progress };
+        });
+    }
+    function dropKid() { kid = null; kidClasses = null; store().remove(KID); }
+    function kidError(r) { return r.status === 0 ? errText(r) : /busy/.test(JSON.stringify(r.json || "")) ? t("Gerade melden sich sehr viele an. Bitte versuche es in ein paar Minuten noch einmal.", "Very many people are signing up right now. Please try again in a few minutes.") : t("Das hat leider nicht geklappt.", "That did not work, unfortunately."); }
+    var probe = null;
+    var kidApi = {
+        available: function () { if (!enabled) return Promise.resolve(false); return probe || (probe = call("/rest/v1/rpc/kid_load", { method: "POST", body: { p_code: "" } }).then(function (r) { if (!r.ok) probe = null; return r.ok; })); },
+        code: function () { return kid ? kid.code : null; },
+        create: function (nick, grade) { return call("/rest/v1/rpc/kid_create", { method: "POST", body: { p_nick: String(nick || "").trim().slice(0, 30), p_grade: grade || null } }).then(function (r) { return r.ok && typeof r.json === "string" ? kidApi.signIn(r.json) : { ok: false, error: kidError(r) }; }); },
+        signIn: function (code) {
+            var c = cleanCode(code);
+            if (c.length !== 10) return Promise.resolve({ ok: false, error: t("Der Code hat 10 Zeichen. Schau noch einmal genau hin.", "The code has 10 characters. Please check it again.") });
+            return call("/rest/v1/rpc/kid_load", { method: "POST", body: { p_code: c } }).then(function (r) {
+                if (!r.ok) return { ok: false, error: kidError(r) };
+                if (!r.json) return { ok: false, error: t("Diesen Code gibt es nicht. Schau noch einmal genau hin.", "This code does not exist. Please check it again.") };
+                drop(); kid = { code: c, id: "kind:" + String(r.json.id).slice(0, 13) }; store().set(KID, kid);
+                return sync().then(function () { return { ok: true, code: c }; });
+            });
+        },
+        classes: function () { return kidClasses; }
+    };
 
     // ---------- Anmeldung ----------
     function signUp(o) {
@@ -110,18 +148,19 @@
         return call("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirect), { method: "POST", body: { email: String(o.email || "").trim().toLowerCase(), password: o.password, data: { display_name: String(o.displayName || "").trim().slice(0, 30), role: o.role === "lehrkraft" ? "lehrkraft" : "schueler", grade: o.grade || null, city_id: o.city || null, lang: (root.SOR_I18N && SOR_I18N.lang) || "de" } } })
             .then(function (r) {
                 if (!r.ok) return { ok: false, error: errText(r) };
-                if (r.json && r.json.access_token) { keep(r.json); return sync().then(function () { return { ok: true }; }); }
+                if (r.json && r.json.access_token) { dropKid(); keep(r.json); return sync().then(function () { return { ok: true }; }); }
                 if (r.json && r.json.identities && r.json.identities.length === 0) return { ok: false, error: errText({ status: 400, json: { msg: "already registered" } }) };
                 return { ok: true, confirm: true };
             });
     }
     function signIn(email, password) {
         return call("/auth/v1/token?grant_type=password", { method: "POST", body: { email: String(email || "").trim().toLowerCase(), password: password } })
-            .then(function (r) { if (!r.ok || !keep(r.json)) return { ok: false, error: errText(r) }; return sync().then(function () { return { ok: true }; }); });
+            .then(function (r) { if (!r.ok || !keep(r.json)) return { ok: false, error: errText(r) }; dropKid(); return sync().then(function () { return { ok: true }; }); });
     }
     function signOut() {
         var tk = session && session.access_token; clearTimeout(pushTimer);
-        return (tk ? push().then(function () { return call("/auth/v1/logout", { method: "POST", token: tk }); }) : Promise.resolve()).then(function () { drop(); if (root.SOR) SOR.accounts.logout(); });
+        if (kid) return push().then(function () { dropKid(); if (root.SOR) { SOR.school.mirror([]); SOR.accounts.logout(); } });
+        return (tk ? push().then(function () { return call("/auth/v1/logout", { method: "POST", token: tk }); }) : Promise.resolve()).then(function () { drop(); if (root.SOR) { if (root.SOR_CLASS) SOR_CLASS.forget(); SOR.accounts.logout(); } });
     }
     function resetPassword(email) {
         var redirect = root.location ? root.location.href.split("#")[0].split("?")[0] : "";
@@ -131,6 +170,7 @@
         return token().then(function (tk) { if (!tk) return { ok: false, error: t("Bitte melde dich erneut an.", "Please sign in again.") }; return call("/auth/v1/user", { method: "PUT", token: tk, body: { password: pw } }).then(function (r) { return r.ok ? { ok: true } : { ok: false, error: errText(r) }; }); });
     }
     function deleteAccount() {
+        if (kid) { var kk = kid; return rpc("kid_delete", { p_code: kk.code }).then(function (r) { if (r.ok) { dropKid(); if (root.SOR) { SOR.school.mirror([]); SOR.accounts.remove(kk.id); } } return r.ok; }); }
         return token().then(function (tk) { if (!tk) return false; var email = session.user.email; return call("/rest/v1/rpc/delete_my_account", { method: "POST", token: tk, body: {} }).then(function (r) { if (r.ok) { drop(); if (root.SOR) SOR.accounts.remove(String(email).toLowerCase()); } return r.ok; }); });
     }
     function globe() {
@@ -154,6 +194,6 @@
 
     root.SOR_CLOUD = {
         enabled: enabled, signUp: signUp, signIn: signIn, signOut: signOut, resetPassword: resetPassword, setPassword: setPassword, deleteAccount: deleteAccount,
-        user: function () { return session && session.user || null; }, profile: profile, updateProfile: updateProfile, sync: sync, push: push, globe: globe, merge: mergeProgress
+        user: function () { return session && session.user || null; }, profile: profile, updateProfile: updateProfile, sync: sync, push: push, rpc: rpc, kid: kidApi, globe: globe, merge: mergeProgress
     };
 })(window);

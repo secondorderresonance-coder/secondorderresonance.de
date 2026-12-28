@@ -12,14 +12,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="app/modules/pwa.js?v=3.2.0"></script>
-<link rel="stylesheet" href="app/modules/sor-age.css?v=3.9.0">
+<link rel="stylesheet" href="app/modules/sor-age.css?v=4.2.0">
 <script src="app/modules/sor-fx.js?v=4.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-en="Privacy notice | Second-Order Resonance">Datenschutz-Hinweise | Second-Order Resonance</title>
 <meta name="description" content="Welche Daten Second-Order Resonance verarbeitet: keine Tracker, Lerndaten ohne Konto nur im eigenen Browser, mit Online-Konto auf einem Server in Frankfurt (EU)." data-en-content="Which data Second-Order Resonance processes: no trackers, learning data stays in your own browser without an account, on a server in Frankfurt (EU) with an online account.">
 <meta name="theme-color" content="#0a0e1c">
 <link rel="stylesheet" href="app/vendor/fonts/fonts.css?v=3.0.0">
-<link rel="stylesheet" href="app/modules/sor-ui.css?v=4.0.0">
+<link rel="stylesheet" href="app/modules/sor-ui.css?v=4.2.0">
 <style>
   article h1{font-size:clamp(2rem,4vw,2.8rem);margin:0.5rem 0 0.4rem}
   article h2{font-size:1.25rem;margin:2rem 0 0.5rem}
@@ -60,12 +60,27 @@
     <li data-en="Children and young people under 16 may only create an online account with the consent of a parent.">Kinder und Jugendliche unter 16 Jahren dürfen ein Online-Konto nur mit Zustimmung eines Elternteils anlegen.</li>
     <li data-en="Deletion: in the account under &quot;Delete account&quot; the online account and all associated data are deleted immediately. You can also download your data there.">Löschung: Im Konto unter „Konto löschen“ werden das Online-Konto und alle zugehörigen Daten sofort gelöscht. Dort können Sie Ihre Daten auch herunterladen.</li>
   </ul>
+  <h2 data-en="Child account without email (optional)">Kinderkonto ohne E-Mail (freiwillig)</h2>
+  <p data-en="Children can start with a nickname and, if they like, their grade. We do not ask for an email address or a password. They sign in with a random ten-character code. The server in Frankfurt am Main (Supabase, see above) stores the nickname, grade, learning progress, class membership and a checksum of the code, not the code itself. Legal basis is Art. 6(1)(b) GDPR.">Kinder können mit einem Spitznamen und freiwillig der Klassenstufe starten. Eine E-Mail-Adresse oder ein Passwort fragen wir dafür nicht ab. Zur Anmeldung dient ein zufälliger Code mit zehn Zeichen. Auf dem Server in Frankfurt am Main (Supabase, siehe oben) liegen Spitzname, Klassenstufe, Lernstand, Klassenzugehörigkeit und eine Prüfsumme des Codes, nicht der Code selbst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+  <ul>
+    <li data-en="Please choose a nickname, not a full name. Under the age of 16 a parent has to agree.">Bitte einen Spitznamen wählen, keinen vollen Namen. Unter 16 Jahren muss ein Elternteil zustimmen.</li>
+    <li data-en="The code stays stored on the device on which the child signed in until they sign out there. Anyone who knows the code can open the account. If it is lost, we cannot restore it. If a teacher created the account, they can create a new code.">Der Code bleibt auf dem Gerät gespeichert, auf dem sich das Kind angemeldet hat, bis es sich dort abmeldet. Wer den Code kennt, kann das Konto öffnen. Geht er verloren, können wir ihn nicht wiederherstellen. Hat eine Lehrkraft das Konto angelegt, kann sie einen neuen Code erzeugen.</li>
+    <li data-en="Child accounts that have not been used for 24 months are deleted. A child account can be deleted immediately at any time in the account.">Kinderkonten, die 24 Monate lang nicht benutzt wurden, werden gelöscht. Im Konto lässt sich das Kinderkonto jederzeit sofort löschen.</li>
+  </ul>
+  <h2 data-en="Classes">Klassen</h2>
+  <p data-en="When a signed-in teacher creates a class, the name and grade of the class, its members and its assignments are stored on the same server. An assignment with a custom study list also includes the contents of that list.">Legt eine angemeldete Lehrkraft eine Klasse an, werden Name und Klassenstufe der Klasse, die Mitglieder und die Aufträge auf demselben Server gespeichert. Zu einem Auftrag mit eigener Lernliste gehört auch deren Inhalt.</p>
+  <ul>
+    <li data-en="The teacher sees the display name, learning progress and time of last practice of the members of their class, but no email address. Members do not see each other.">Die Lehrkraft sieht von den Mitgliedern ihrer Klasse den Anzeigenamen, den Lernstand und wann zuletzt geübt wurde, aber keine E-Mail-Adresse. Mitglieder sehen einander nicht.</li>
+    <li data-en="Anyone who leaves a class is no longer visible to the teacher straight away. If the teacher deletes the class or their account, the class, member list and assignments are deleted. The children’s accounts remain.">Wer eine Klasse verlässt, ist für die Lehrkraft sofort nicht mehr sichtbar. Löscht die Lehrkraft die Klasse oder ihr Konto, werden Klasse, Mitgliederliste und Aufträge gelöscht. Die Konten der Kinder bleiben bestehen.</li>
+  </ul>
   <h2 data-en="Storage in your own browser">Speicherung im eigenen Browser</h2>
   <p data-en="Without an online account, accounts, progress and classes are stored exclusively in your browser&#x27;s storage (local storage) and are not sent to us:">Ohne Online-Konto werden Konten, Lernstände und Klassen ausschließlich im Speicher Ihres Browsers (Local Storage) abgelegt und nicht an uns übertragen:</p>
   <ul>
     <li data-en="&lt;code&gt;mathlevel-accounts-v1&lt;/code&gt;: display name, email address as account identifier, role, password as a salted hash, learning progress"><code>mathlevel-accounts-v1</code>: Anzeigename, E-Mail-Adresse als Kontokennung, Rolle, Passwort als gesalzener Hash, Lernfortschritt</li>
     <li data-en="&lt;code&gt;sor-rewards-v1&lt;/code&gt;: points, streak, badges and progress per topic"><code>sor-rewards-v1</code>: Punkte, Lernserie, Abzeichen und Lernstand je Thema</li>
     <li data-en="&lt;code&gt;sor-school-v1&lt;/code&gt;: a teacher&#x27;s classes, members and assignments"><code>sor-school-v1</code>: Klassen, Mitglieder und Aufträge einer Lehrkraft</li>
+    <li data-en="&lt;code&gt;sor-lists-v1&lt;/code&gt;: your own study lists. With an online account they are saved together with your progress. When you share a list, its contents are inside the link."><code>sor-lists-v1</code>: eigene Lernlisten. Mit Online-Konto werden sie zusammen mit dem Lernstand gespeichert. Beim Teilen steckt der Inhalt im Link.</li>
+    <li data-en="&lt;code&gt;sor-kid&lt;/code&gt;: the sign-in code of a child account on this device"><code>sor-kid</code>: der Anmelde-Code eines Kinderkontos auf diesem Gerät</li>
     <li data-en="a few further entries for settings, for example the last chosen grade, the language, the chosen look or which maths wonders were explored">einige weitere Einträge für Einstellungen, zum Beispiel die zuletzt gewählte Klasse, die Sprache, das gewählte Aussehen oder die erkundeten Mathe-Wunder</li>
     <li data-en="a copy of the pages and files of this website in the browser cache (service worker), so that the site works offline and can be installed as an app; this contains no learning data">eine Kopie der Seiten und Dateien dieser Website im Browser-Cache (Service Worker), damit die Seite offline funktioniert und sich als App installieren lässt; darin liegen keine Lerndaten</li>
   </ul>
@@ -81,10 +96,10 @@
   <p data-en="If you write to us, we process your message and your address in order to reply.">Wenn Sie uns schreiben, verarbeiten wir Ihre Nachricht und Ihre Adresse, um zu antworten.</p>
 </article>
 </main>
-<script src="app/modules/sor-core.js?v=3.6.0"></script>
-<script src="app/modules/rewards.js?v=4.1.0"></script>
+<script src="app/modules/sor-core.js?v=4.2.0"></script>
+<script src="app/modules/rewards.js?v=4.2.0"></script>
 <script src="app/data/cloud-config.js?v=3.6.0"></script>
-<script src="app/modules/sor-cloud.js?v=3.6.0"></script>
+<script src="app/modules/sor-cloud.js?v=4.2.0"></script>
 <script src="app/modules/sor-nav.js?v=4.0.0"></script>
 <script>if (window.SOR_I18N) SOR_I18N.apply();</script>
 <script>(function () { var m = document.getElementById("mail"), a = m.getAttribute("data-user") + "@" + m.getAttribute("data-domain"); m.href = "mailto:" + a; m.textContent = a; })();</script>

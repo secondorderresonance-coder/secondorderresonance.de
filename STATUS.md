@@ -1,7 +1,7 @@
 # STATUS
 
 ## Current version
-- `v4.1.0`
+- `v4.2.0`
 
 ## Current state
 The repository now includes a scalable archive foundation for a 6-level learning platform, a working 30-question placement test flow, and 30.000 archive tasks (5.000 per level) for this iteration.
@@ -37,7 +37,38 @@ Current implementation status:
 - Lernstrasse app launches now use exact archive level/sublevel/topic filters, so road lessons cannot fall back into unrelated general app questions.
 - A documented curriculum coverage matrix now maps German Klasse 1-12 school topics onto the L1-L3 archive sublevel taxonomy, with identified taxonomy gaps tracked as follow-up P2 tasks.
 
-## Last completed task (v4.1.0)
+## Last completed task (v4.2.0)
+User request (28.12.2026): study the ANTON app, make the site much better, and fix places where text is covered (screenshot of the Pythagoras visual).
+
+### Changes in this iteration
+- Accounts without email: children start with a nickname and get a ten-character code. Teachers can create and print codes for a whole class. Only a checksum of the code is stored on the server.
+- Classes online: members, assignments and progress work across devices. Needs `supabase/klassen.sql` (run once by the owner). Without it the site behaves as before.
+- New subject German: ten exercises (articles, plural, spelling, flash words, tricky words, parts of speech, cases, parts of a sentence, tenses, commas) from 347 checked entries.
+- New subject English: seven exercises (choose, write, listen, irregular verbs, tenses, grammar, build sentences) with 192 words in twelve topics.
+- Own study lists (`app/liste.html`): type or paste, then choose, write, flashcards or find pairs. Share by link, assign to a class.
+- Overlaps: Pythagoras figure redrawn with squares in true size, labels in the complex plane, map, course and truss drawings moved. Jump targets no longer hide under the header. The mascot sits at the end of the page on screens up to 1430 px and covers nothing.
+- On phones the account form comes first. Topic select for assignments uses the full width.
+- Privacy notice, schools page and setup guide describe child accounts and online classes. Names on the old profile page are escaped.
+
+### Files touched
+- New: `supabase/klassen.sql`, `app/modules/sor-class.js`, `app/modules/language-games.js`, `app/data/deutsch.js`, `app/data/englisch.js`, `app/deutsch.html`, `app/englisch.html`, `app/liste.html`
+- Changed: `app/konto.html`, `app/lehrer.html`, `app/ueben.html`, `app/lernarchiv.html`, `index.html`, `schulen.html`, `datenschutz.html`, `app/modules/sor-core.js`, `sor-cloud.js`, `sor-gate.js`, `sor-round.js`, `sor-round.css`, `sor-speak.js`, `sor-age.css`, `sor-ui.css`, `rewards.js`, `app/data/subjects.js`, `mathmap.js`, `sw.js`, `tools/subjects-qa.js`, `docs/supabase-setup.md`; new cache versions in all pages
+
+### Validation
+- All QA scripts OK in German and English, `subjects-qa` now also checks the language data and 15,300 generated tasks.
+- `klassen.sql` ran on a local Postgres (PGlite) with tests for denied access. End-to-end run with a local copy of the interface: teacher, class, codes, child on a phone, second device, join, leave, delete.
+- All new exercises and list modes played to the end at 1280 and 360 px, hostile text in list links is shown as plain text only.
+- Overlap scan over the Pythagoras visual, complex plane, map, wonders and 570 exercise drawings.
+
+### Blockers
+- The owner has to run `supabase/klassen.sql`. It could not be tested against the live project from here.
+- Listening needs an English voice on the device. Without one the word is shown in writing.
+- Legal review: child accounts, parental consent, data processing agreement for schools.
+
+### Next logical step
+- Test per topic with a trophy, then more small lessons for grades 1 to 4.
+
+## Previous task (v4.1.0)
 User request (28.12.2026): add a large history section that covers everything from school and more, with quiz questions.
 
 ### Changes in this iteration

@@ -24,6 +24,7 @@
     function loggedIn() {
         var s = readJson(SKEY);
         if (s && s.refresh_token && s.user && s.user.id) return true;
+        var k = readJson("sor-kid"); if (k && k.code && k.id) return true;   // Konto ohne E-Mail
         // Nur falls die Online-Konten abgeschaltet sind (leere cloud-config), zählt das lokale Konto
         var cloudOff = root.SOR_CLOUD ? !root.SOR_CLOUD.enabled : (root.SOR_CLOUD_CONFIG ? !root.SOR_CLOUD_CONFIG.url : false);
         return !!(cloudOff && root.SOR && root.SOR.accounts && root.SOR.accounts.current());
@@ -66,7 +67,7 @@
         el.innerHTML = '<div class="g-ico" aria-hidden="true">🔓</div>' +
             "<h3>" + (o.title || t("Weiterlernen mit kostenlosem Konto", "Keep learning with a free account")) + "</h3>" +
             "<p>" + (o.text || t("Deine " + FREE + " Schnupperaufgaben sind geschafft. Mit einem Konto kannst du alle Aufgaben lösen.", "You have finished your " + FREE + " trial tasks. With an account you can solve every task.")) + "</p>" +
-            "<ul><li>✓ " + t("Alle Übungen, Kurse und Prüfungen", "All exercises, courses and exams") + "</li><li>✓ " + t("Fortschritt, Sterne und Lernserie bleiben gespeichert", "Progress, stars and streak are saved") + "</li><li>✓ " + t("Kostenlos, nur E-Mail und Passwort", "Free, just email and password") + "</li></ul>" +
+            "<ul><li>✓ " + t("Alle Übungen, Kurse und Prüfungen", "All exercises, courses and exams") + "</li><li>✓ " + t("Fortschritt, Sterne und Lernserie bleiben gespeichert", "Progress, stars and streak are saved") + "</li><li>✓ " + t("Kostenlos und in einer Minute fertig", "Free and ready in a minute") + "</li></ul>" +
             '<div class="g-act"><a class="pri" href="' + kontoHref(back, true) + '">' + t("Kostenloses Konto erstellen", "Create free account") + '</a><a class="sec" href="' + kontoHref(back, false) + '">' + t("Anmelden", "Sign in") + "</a></div>";
         return el;
     }

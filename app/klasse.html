@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
-<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
+<link rel="stylesheet" href="./modules/sor-age.css?v=4.2.0">
 <script src="./modules/sor-fx.js?v=4.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-en="Choose a grade | Second-Order Resonance">Klasse wählen | Second-Order Resonance</title>
@@ -20,6 +20,7 @@
 <meta name="theme-color" content="#0a0e1c">
 <link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
 <style>
+  html{scroll-padding-top:84px}
   *{margin:0;padding:0;box-sizing:border-box;}
   :root{--bg:#0a0e1c;--card:rgba(255,255,255,0.035);--line:rgba(255,255,255,0.08);--text:#eef1f7;--muted:#98a2bd;--soft:#aab2cc;--accent:#f5c518;--teal:#35e0c4;--red:#e94560;}
   html{scroll-behavior:smooth;}
@@ -56,7 +57,7 @@
   .grade small{font-size:0.62rem;margin-right:0.2rem;opacity:0.75;font-family:'IBM Plex Mono',monospace;}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:1.2rem;}
-  .topic{position:relative;display:flex;flex-direction:column;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s;scroll-margin-top:90px;}
+  .topic{position:relative;display:flex;flex-direction:column;border-radius:22px;background:var(--card);border:1px solid var(--line);overflow:hidden;transition:transform .3s cubic-bezier(.2,.7,.2,1),border-color .3s,box-shadow .3s;scroll-margin-top:6px;}
   .topic:hover{transform:translateY(-4px);border-color:rgba(255,255,255,0.16);box-shadow:0 24px 54px rgba(0,0,0,0.35);}
   .topic:target{border-color:rgba(245,197,24,0.6);}
   .topic-vis{background:radial-gradient(320px 160px at 50% 60%,rgba(53,224,196,0.07),transparent 70%),#070a14;padding:0.9rem 1.1rem 0.5rem;border-bottom:1px solid rgba(255,255,255,0.05);}
@@ -134,14 +135,14 @@
 
 <script src="./data/archive-content.js?v=2.7.0"></script>
 <script src="./modules/exercise-engine.js?v=3.9.0"></script>
-<script src="./modules/exercises/school-1.js?v=3.1.0"></script>
+<script src="./modules/exercises/school-1.js?v=4.2.0"></script>
 <script src="./modules/exercises/school-2.js?v=3.1.0"></script>
 <script src="./modules/exercises/school-3.js?v=3.9.0"></script>
 <script src="./modules/exercises/school-4.js?v=3.9.0"></script>
-<script src="./modules/sor-core.js?v=3.6.0"></script>
-<script src="./modules/rewards.js?v=4.1.0"></script>
+<script src="./modules/sor-core.js?v=4.2.0"></script>
+<script src="./modules/rewards.js?v=4.2.0"></script>
 <script src="./data/cloud-config.js?v=3.6.0"></script>
-<script src="./modules/sor-cloud.js?v=3.6.0"></script>
+<script src="./modules/sor-cloud.js?v=4.2.0"></script>
 <script src="./data/coverage-matrix.js?v=3.9.0"></script>
 <script src="./modules/topic-visuals.js?v=3.9.0"></script>
 <script>

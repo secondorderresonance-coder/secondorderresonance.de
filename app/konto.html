@@ -12,14 +12,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
-<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
+<link rel="stylesheet" href="./modules/sor-age.css?v=4.2.0">
 <script src="./modules/sor-fx.js?v=4.0.0"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-en="Account and badges | Second-Order Resonance">Konto und Abzeichen | Second-Order Resonance</title>
 <meta name="description" content="Dein Lernkonto: Stufe, Lernserie, Abzeichen, Klassen und deine Daten." data-en-content="Your learning account: level, streak, badges, classes and your data.">
 <meta name="theme-color" content="#0a0e1c">
 <link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
-<link rel="stylesheet" href="./modules/sor-ui.css?v=4.0.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.2.0">
 <style>
   .auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.9fr);gap:2.4rem;align-items:center;margin-top:1rem}
   .auth h1{font-size:clamp(2rem,4.2vw,3rem);margin:0.5rem 0 0.8rem}
@@ -43,6 +43,11 @@
   .consent{display:flex;gap:0.6rem;align-items:flex-start;font-size:0.86rem;color:var(--muted);line-height:1.45}
   .consent input{margin-top:0.2rem;accent-color:#f5c518}
   .linkbtn{font:inherit;font-size:0.86rem;color:var(--muted);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;justify-self:start}
+  .kidbox{margin-bottom:1.3rem;padding-bottom:1.3rem;border-bottom:1px solid var(--line)}
+  .kidbox h2{font-size:1.25rem;margin:0 0 0.3rem}.kidbox p{color:var(--muted);font-size:0.9rem;margin:0 0 0.9rem}
+  .kidrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0.6rem}
+  .codein{font-family:'IBM Plex Mono',monospace;font-size:1.25rem;letter-spacing:0.12em;text-transform:uppercase;text-align:center}
+  .bigcode{font:600 clamp(1.5rem,6vw,2.1rem) 'IBM Plex Mono',monospace;letter-spacing:0.08em;color:var(--accent);text-align:center;padding:0.9rem 0.5rem;border-radius:16px;border:1px dashed rgba(245,197,24,0.5);background:rgba(245,197,24,0.07);margin:0.8rem 0;user-select:all}
   .phead{display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;margin-bottom:1.4rem}
   .pavatar{width:76px;height:76px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:2rem;color:#0a0e1c}
   .phead h1{font-size:1.9rem}
@@ -66,7 +71,7 @@
   .mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0.8rem;padding:0.55rem 0;border-bottom:1px solid var(--line);font-size:0.94rem}
   .rowbtns{display:flex;gap:0.5rem;flex-wrap:wrap}
   .cls{display:flex;justify-content:space-between;gap:0.8rem;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--line)}
-  @media (max-width:900px){.auth,.cols{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:900px){.auth,.cols{grid-template-columns:minmax(0,1fr)}.auth>div:first-child{order:2}.auth{gap:1.6rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -88,6 +93,30 @@
         <p class="notice cloud-only" style="margin-top:1.4rem" data-en="Your account is stored permanently on a server in Frankfurt (EU). You can use it on any device and delete it at any time.">Dein Konto wird dauerhaft auf einem Server in Frankfurt (EU) gespeichert. Du kannst es auf jedem Gerät nutzen und jederzeit löschen.</p>
       </div>
       <div class="card">
+        <div class="kidbox" id="kidBox" hidden>
+          <div id="kidNew">
+            <h2 data-en="Start without an email">Ohne E-Mail starten</h2>
+            <p data-en="Pick a nickname, not your full name. You then get a code to sign in anywhere. If you are under 16, please ask your parents first.">Nimm einen Spitznamen, nicht deinen vollen Namen. Danach bekommst du einen Code, mit dem du dich überall anmelden kannst. Bist du unter 16, frag bitte zuerst deine Eltern.</p>
+            <form class="stack" id="kidForm">
+              <div class="kidrow">
+                <div class="field"><label for="kNick" data-en="Nickname">Spitzname</label><input class="input" id="kNick" maxlength="30" autocomplete="off" required></div>
+                <div class="field"><label for="kGrade" data-en="Grade">Klasse</label><select class="select" id="kGrade"></select></div>
+              </div>
+              <div class="err" id="kErr" role="alert"></div>
+              <button class="btn btn-primary" type="submit" data-en="Let’s go">Los geht’s</button>
+              <button type="button" class="linkbtn" id="kHave" data-en="I already have a code">Ich habe schon einen Code</button>
+              <span class="muted" style="font-size:0.82rem" data-en="More in the &lt;a href=&quot;../datenschutz.html&quot;&gt;privacy policy&lt;/a&gt;.">Mehr in der <a href="../datenschutz.html">Datenschutzerklärung</a>.</span>
+            </form>
+          </div>
+          <form class="stack" id="codeForm" hidden>
+            <h2 data-en="Sign in with a code">Mit Code anmelden</h2>
+            <div class="field"><label for="kCode" data-en="Your code (10 characters)">Dein Code (10 Zeichen)</label><input class="input codein" id="kCode" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE-23456" required></div>
+            <div class="err" id="cErr" role="alert"></div>
+            <button class="btn btn-primary" type="submit" data-en="Sign in">Anmelden</button>
+            <button type="button" class="linkbtn" id="kBack" data-en="I am new here">Ich bin neu hier</button>
+          </form>
+        </div>
+        <p class="muted" id="mailHint" style="font-size:0.9rem;margin-bottom:0.8rem" hidden data-en="Or with an email, for teachers, older students and parents:">Oder mit E-Mail, für Lehrkräfte, Ältere und Eltern:</p>
         <div class="tabs" role="tablist">
           <button type="button" role="tab" id="tabLogin" aria-selected="true" data-en="Sign in">Anmelden</button>
           <button type="button" role="tab" id="tabReg" aria-selected="false" data-en="Register">Registrieren</button>
@@ -116,6 +145,17 @@
     </div>
   </section>
 
+  <!-- Frisch angelegtes Konto ohne E-Mail: Code zeigen -->
+  <section id="codeShow" hidden>
+    <div class="card" style="max-width:560px;margin:0 auto;text-align:center">
+      <div style="font-size:2.4rem" aria-hidden="true">🔑</div>
+      <h1 style="font-size:1.8rem" data-en="This is your code">Das ist dein Code</h1>
+      <p class="muted" data-en="Write it down or take a photo. You need it to sign in on another device. We cannot send it to you again.">Schreib ihn auf oder mach ein Foto. Du brauchst ihn, um dich auf einem anderen Gerät anzumelden. Wir können ihn dir nicht noch einmal schicken.</p>
+      <div class="bigcode" id="newCode"></div>
+      <button class="btn btn-primary" type="button" id="codeOk" data-en="Got it, continue →">Habe ich notiert, weiter →</button>
+    </div>
+  </section>
+
   <!-- Angemeldet -->
   <section id="member" hidden>
     <div class="phead" id="phead"></div>
@@ -131,6 +171,7 @@
           <h2 class="sec" data-en="Daily goal">Tagesziel</h2>
           <div class="rowbtns" id="goals"></div>
         </div>
+        <div class="card" id="codeCard" hidden></div>
         <div class="card" id="classCard"></div>
         <div class="card">
           <h2 class="sec" data-en="Use as an app">Als App nutzen</h2>
@@ -156,13 +197,14 @@
 <script src="./data/courses-hm.js?v=3.3.0"></script>
 <script src="./data/courses-ph.js?v=3.4.0"></script>
 <script src="./data/courses-2.js?v=3.9.0"></script>
-<script src="./data/subjects.js?v=4.1.0"></script>
+<script src="./data/subjects.js?v=4.2.0"></script>
 <script src="./modules/sor-workpad.js?v=3.7.0"></script>
-<script src="./modules/sor-core.js?v=3.6.0"></script>
-<script src="./modules/rewards.js?v=4.1.0"></script>
+<script src="./modules/sor-core.js?v=4.2.0"></script>
+<script src="./modules/rewards.js?v=4.2.0"></script>
 <script src="./data/cloud-config.js?v=3.6.0"></script>
 <script src="./data/cities.js?v=3.6.0"></script>
-<script src="./modules/sor-cloud.js?v=3.6.0"></script>
+<script src="./modules/sor-cloud.js?v=4.2.0"></script>
+<script src="./modules/sor-class.js?v=4.2.0"></script>
 <script src="./modules/sor-nav.js?v=4.0.0"></script>
 <script>
 (function () {
@@ -180,6 +222,32 @@
         document.body.classList.add("cloud");
         $("rCity").innerHTML = '<option value="">' + $t("keine Angabe", "not specified") + "</option>" + SOR_CITIES.list.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "de"); }).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + "</option>"; }).join("");
     }
+    // ---------- Konto ohne E-Mail ----------
+    var KIDS = CL ? CL.kid : null, CLS = window.SOR_CLASS;
+    function nice(c) { return c ? c.slice(0, 5) + "-" + c.slice(5) : ""; }
+    function showCodeForm(on) { $("kidNew").hidden = on; $("codeForm").hidden = !on; if (on) $("kCode").focus(); }
+    $("kGrade").innerHTML = '<option value="">' + $t("wählen", "choose") + "</option>" + Array.from({ length: 13 }, function (_, i) { return '<option value="' + (i + 1) + '">' + (i + 1) + "</option>"; }).join("");
+    if (KIDS) KIDS.available().then(function (ok) {
+        $("kidBox").hidden = $("mailHint").hidden = !ok; if (!ok) return;
+        var m = location.hash.match(/^#code=([A-Za-z0-9-]{10,14})$/);
+        if (m) { history.replaceState(null, "", location.pathname + location.search); showCodeForm(true); $("kCode").value = m[1].toUpperCase(); }
+    });
+    $("kHave").addEventListener("click", function () { showCodeForm(true); });
+    $("kBack").addEventListener("click", function () { showCodeForm(false); });
+    $("kidForm").addEventListener("submit", function (ev) {
+        ev.preventDefault(); var f = $("kidForm"), nick = $("kNick").value.trim(), g = Number($("kGrade").value) || null; if (!nick) return;
+        busy(f, true); $("kErr").textContent = "";
+        KIDS.create(nick, g).then(function (r) {
+            busy(f, false); if (!r.ok) { $("kErr").textContent = r.error; return; }
+            if (g) try { localStorage.setItem("sor-last-grade", String(g)); } catch (e) { /* ohne Speicher */ }
+            NAV.refresh(); $("guest").hidden = true; $("codeShow").hidden = false; $("newCode").textContent = nice(r.code); $("codeOk").focus();
+        });
+    });
+    $("codeOk").addEventListener("click", function () { $("codeShow").hidden = true; afterAuth(SOR.accounts.current(), false); });
+    $("codeForm").addEventListener("submit", function (ev) {
+        ev.preventDefault(); var f = $("codeForm"); busy(f, true); $("cErr").textContent = "";
+        KIDS.signIn($("kCode").value).then(function (r) { busy(f, false); if (!r.ok) { $("cErr").textContent = r.error; return; } afterAuth(SOR.accounts.current(), false); if (CLS) CLS.pull().then(render); });
+    });
     function busy(form, on) { Array.prototype.forEach.call(form.querySelectorAll("button,input,select"), function (el) { el.disabled = on; }); }
     $("loginForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -230,7 +298,9 @@
         var acc = SOR.accounts.current();
         $("guest").hidden = !!acc; $("member").hidden = !acc;
         if (!acc) { if (location.hash === "#registrieren") setTab(true); return; }
-        var online = !!(CL && CL.user() && CL.user().email && CL.user().email.toLowerCase() === acc.id);
+        var online = !!(CL && CL.user() && CL.user().email && CL.user().email.toLowerCase() === acc.id) || !!(KIDS && KIDS.code());
+        var kc = KIDS && KIDS.code(); $("codeCard").hidden = !kc;
+        if (kc) $("codeCard").innerHTML = '<h2 class="sec">' + $t("Mein Code", "My code") + '</h2><p class="muted" style="font-size:0.9rem">' + $t("Damit meldest du dich auf anderen Geräten an. Gib ihn nicht weiter.", "Use it to sign in on other devices. Do not share it.") + '</p><div class="bigcode">' + nice(kc) + "</div>";
         $("cloudNote").hidden = !online; $("localNote").hidden = online;
         if (online) $("cloudNote").innerHTML = "☁️ " + $t("Dein Fortschritt wird automatisch in deinem Online-Konto gespeichert (Server in Frankfurt). Du kannst ihn herunterladen oder das Konto mit allen Daten löschen.", "Your progress is saved automatically in your online account (server in Frankfurt). You can download it or delete the account with all data.");
         var p = REW.profile(), lv = REW.level(p.xp), acc100 = p.stats.total ? Math.round(p.stats.correct / p.stats.total * 100) : 0;
@@ -252,9 +322,9 @@
         var mine = SOR.school.classesOf(acc.id), teach = SOR.school.classes(acc.id), html = $t('<h2 class="sec">Klassen</h2>', "<h2 class=\"sec\">Classes</h2>");
         if (acc.role === "lehrkraft") html += (teach.length ? teach.map(function (c) { return '<div class="cls"><span><strong>' + esc(c.name) + '</strong> <span class="dim">· ' + c.members.length + $t(" Mitglieder</span></span><span class=\"chip\">Code ", " members</span></span><span class=\"chip\">Code ") + esc(c.code) + "</span></div>"; }).join("") : $t('<p class="muted" style="font-size:0.92rem">Noch keine Klasse angelegt.</p>', "<p class=\"muted\" style=\"font-size:0.92rem\">No class created yet.</p>")) + $t('<a class="btn btn-ghost btn-sm" href="lehrer.html" style="margin-top:0.9rem">Klassen verwalten →</a>', "<a class=\"btn btn-ghost btn-sm\" href=\"lehrer.html\" style=\"margin-top:0.9rem\">Manage classes →</a>");
         else html += (mine.length ? mine.map(function (c) { return '<div class="cls"><span><strong>' + esc(c.name) + '</strong></span><button class="btn btn-ghost btn-sm" type="button" data-leave="' + esc(c.id) + $t('">Verlassen</button></div>', "\">Leave</button></div>"); }).join("") : "") + $t('<form id="joinForm" style="display:flex;gap:0.5rem;margin-top:0.9rem"><input class="input" id="joinCode" placeholder="Klassencode" maxlength="6" style="text-transform:uppercase;font-family:\'IBM Plex Mono\',monospace" aria-label="Klassencode"><button class="btn btn-primary btn-sm" type="submit">Beitreten</button></form><div class="err" id="joinErr" role="alert"></div>', "<form id=\"joinForm\" style=\"display:flex;gap:0.5rem;margin-top:0.9rem\"><input class=\"input\" id=\"joinCode\" placeholder=\"Class code\" maxlength=\"6\" style=\"text-transform:uppercase;font-family:'IBM Plex Mono',monospace\" aria-label=\"Class code\"><button class=\"btn btn-primary btn-sm\" type=\"submit\">Join</button></form><div class=\"err\" id=\"joinErr\" role=\"alert\"></div>") +
-            $t('<div style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)"><strong style="font-size:0.95rem">Lernstand an Lehrkraft senden</strong><p class="muted" style="font-size:0.86rem;margin:0.25rem 0 0.6rem">Übst du auf deinem eigenen Gerät? Erzeuge einen Link und schicke ihn deiner Lehrkraft. Er enthält nur deinen Anzeigenamen und deine Lernzahlen.</p>', "<div style=\"margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)\"><strong style=\"font-size:0.95rem\">Send progress to your teacher</strong><p class=\"muted\" style=\"font-size:0.86rem;margin:0.25rem 0 0.6rem\">Practising on your own device? Create a link and send it to your teacher. It only contains your display name and your learning numbers.</p>") +
+            (mine.some(function (c) { return c.remote; }) ? '<p class="muted" style="font-size:0.86rem;margin-top:0.8rem">' + $t("Die Lehrkraft deiner Klasse sieht deinen Anzeigenamen und deine Lernzahlen, sonst nichts.", "Your class teacher sees your display name and your learning numbers, nothing else.") + "</p>" : "") + (CLS && CLS.available() ? "" : $t('<div style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)"><strong style="font-size:0.95rem">Lernstand an Lehrkraft senden</strong><p class="muted" style="font-size:0.86rem;margin:0.25rem 0 0.6rem">Übst du auf deinem eigenen Gerät? Erzeuge einen Link und schicke ihn deiner Lehrkraft. Er enthält nur deinen Anzeigenamen und deine Lernzahlen.</p>', "<div style=\"margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--line)\"><strong style=\"font-size:0.95rem\">Send progress to your teacher</strong><p class=\"muted\" style=\"font-size:0.86rem;margin:0.25rem 0 0.6rem\">Practising on your own device? Create a link and send it to your teacher. It only contains your display name and your learning numbers.</p>") +
             $t('<form id="shareForm" style="display:flex;gap:0.5rem"><input class="input" id="shareCode" placeholder="Klassencode" maxlength="6" value="', "<form id=\"shareForm\" style=\"display:flex;gap:0.5rem\"><input class=\"input\" id=\"shareCode\" placeholder=\"Class code\" maxlength=\"6\" value=\"") + esc(mine.length ? mine[0].code : "") + $t('" style="text-transform:uppercase;font-family:\'IBM Plex Mono\',monospace" aria-label="Klassencode der Lehrkraft" required><button class="btn btn-ghost btn-sm" type="submit">Link erzeugen</button></form>', "\" style=\"text-transform:uppercase;font-family:'IBM Plex Mono',monospace\" aria-label=\"Your teacher's class code\" required><button class=\"btn btn-ghost btn-sm\" type=\"submit\">Create link</button></form>") +
-            $t('<div id="shareOut" hidden style="margin-top:0.6rem;display:flex;gap:0.5rem"><input class="input" id="shareLink" readonly aria-label="Link mit Lernstand"><button class="btn btn-primary btn-sm" type="button" id="shareCopy">Kopieren</button></div></div>', "<div id=\"shareOut\" hidden style=\"margin-top:0.6rem;display:flex;gap:0.5rem\"><input class=\"input\" id=\"shareLink\" readonly aria-label=\"Link with progress\"><button class=\"btn btn-primary btn-sm\" type=\"button\" id=\"shareCopy\">Copy</button></div></div>");
+            $t('<div id="shareOut" hidden style="margin-top:0.6rem;display:flex;gap:0.5rem"><input class="input" id="shareLink" readonly aria-label="Link mit Lernstand"><button class="btn btn-primary btn-sm" type="button" id="shareCopy">Kopieren</button></div></div>', "<div id=\"shareOut\" hidden style=\"margin-top:0.6rem;display:flex;gap:0.5rem\"><input class=\"input\" id=\"shareLink\" readonly aria-label=\"Link with progress\"><button class=\"btn btn-primary btn-sm\" type=\"button\" id=\"shareCopy\">Copy</button></div></div>"));
         $("classCard").innerHTML = html;
         var sf = $("shareForm"); if (sf) sf.addEventListener("submit", function (ev) {
             ev.preventDefault();
@@ -263,11 +333,13 @@
             $("shareLink").value = new URL("lehrer.html#lernstand=" + code, location.href).href; $("shareOut").hidden = false; $("shareOut").style.display = "flex"; $("shareLink").select();
         });
         var cp = $("shareCopy"); if (cp) cp.addEventListener("click", function () { $("shareLink").select(); if (navigator.clipboard) navigator.clipboard.writeText($("shareLink").value).then(function () { NAV.toast($t("📋 <span>Link kopiert. Schicke ihn deiner Lehrkraft.</span>", "📋 <span>Link copied. Send it to your teacher.</span>")); }, function () {}); });
-        var jf = $("joinForm"); if (jf) jf.addEventListener("submit", function (ev) { ev.preventDefault(); var r = SOR.school.join($("joinCode").value, acc.id); if (!r.ok) { $("joinErr").textContent = r.error; return; } NAV.toast($t("🏫 <span>Du bist jetzt in <strong>", "🏫 <span>You are now in <strong>") + esc(r.cls.name) + "</strong>.</span>"); render(); });
+        var jf = $("joinForm"); if (jf) jf.addEventListener("submit", function (ev) { ev.preventDefault();
+            if (CLS && CLS.available()) { CLS.join($("joinCode").value).then(function (r) { if (!r.ok) { $("joinErr").textContent = r.error; return; } NAV.toast($t("🏫 <span>Du bist jetzt in <strong>", "🏫 <span>You are now in <strong>") + esc(r.json.name) + "</strong>.</span>"); render(); }); return; }
+            var r = SOR.school.join($("joinCode").value, acc.id); if (!r.ok) { $("joinErr").textContent = r.error; return; } NAV.toast($t("🏫 <span>Du bist jetzt in <strong>", "🏫 <span>You are now in <strong>") + esc(r.cls.name) + "</strong>.</span>"); render(); });
     }
     $("goals").addEventListener("click", function (ev) { var b = ev.target.closest("[data-goal]"); if (!b) return; REW.setGoal(Number(b.getAttribute("data-goal"))); render(); });
-    $("classCard").addEventListener("click", function (ev) { var b = ev.target.closest("[data-leave]"); if (!b) return; SOR.school.leave(b.getAttribute("data-leave"), SOR.accounts.current().id); render(); });
-    $("logoutBtn").addEventListener("click", function () { if (CL && CL.user()) CL.signOut().then(render); else { SOR.accounts.logout(); render(); } });
+    $("classCard").addEventListener("click", function (ev) { var b = ev.target.closest("[data-leave]"); if (!b) return; var cid = b.getAttribute("data-leave"); if (cid.indexOf("r:") === 0) { CLS.leave(cid).then(render); return; } SOR.school.leave(cid, SOR.accounts.current().id); render(); });
+    $("logoutBtn").addEventListener("click", function () { if (KIDS && KIDS.code() && !window.confirm($t("Hast du deinen Code notiert? Ohne ihn kommst du nicht mehr in dein Konto: ", "Have you written down your code? Without it you cannot get back into your account: ") + nice(KIDS.code()))) return; if (CL && (CL.user() || KIDS.code())) CL.signOut().then(render); else { SOR.accounts.logout(); render(); } });
     $("exportBtn").addEventListener("click", function () {
         var acc = SOR.accounts.current(), data = SOR.accounts.exportData(acc.id), a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "sor-daten-" + SOR.today() + ".json"; document.body.appendChild(a); a.click(); a.remove();
@@ -275,11 +347,11 @@
     $("deleteBtn").addEventListener("click", function () {
         var acc = SOR.accounts.current();
         if (!window.confirm($t("Konto „", "Permanently delete the account “") + acc.displayName + $t("“ mit allen XP, Sternen und Abzeichen endgültig löschen?", "” with all XP, stars and badges?"))) return;
-        if (CL && CL.user()) { CL.deleteAccount().then(function (ok) { if (!ok) { NAV.toast($t("<span>Löschen hat nicht geklappt. Bitte später erneut versuchen.</span>", "<span>Deleting did not work. Please try again later.</span>")); return; } render(); NAV.toast($t("<span>Online-Konto und Lerndaten wurden gelöscht.</span>", "<span>Online account and learning data have been deleted.</span>")); }); return; }
+        if (CL && (CL.user() || KIDS.code())) { CL.deleteAccount().then(function (ok) { if (!ok) { NAV.toast($t("<span>Löschen hat nicht geklappt. Bitte später erneut versuchen.</span>", "<span>Deleting did not work. Please try again later.</span>")); return; } render(); NAV.toast($t("<span>Online-Konto und Lerndaten wurden gelöscht.</span>", "<span>Online account and learning data have been deleted.</span>")); }); return; }
         SOR.accounts.remove(acc.id); render(); NAV.toast($t("<span>Konto und Lerndaten wurden gelöscht.</span>", "<span>Account and learning data have been deleted.</span>"));
     });
     render();
-    if (CL && CL.user()) CL.sync().then(render);
+    if (CL && (CL.user() || KIDS.code())) CL.sync().then(render).then(function () { return CLS.pull(); }).then(render);
 })();
 </script>
 </body>

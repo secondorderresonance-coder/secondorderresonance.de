@@ -2,6 +2,7 @@
  * SOR Vorlesen: liest Aufgaben für Leseanfänger vor (Klasse 1 und 2)
  * ------------------------------------------------------------
  *   SOR_SPEAK.ready()     true, wenn das Gerät eine eigene Stimme in der Seitensprache hat
+ *   SOR_SPEAK.has(sprache), SOR_SPEAK.sayText(text, sprache)   einzelne Wörter auf „de“, „en“ und so weiter
  *   SOR_SPEAK.say(el)     liest den Text eines Elements vor, SOR_SPEAK.stop() bricht ab
  * Es werden nur Stimmen benutzt, die auf dem Gerät liegen (localService). Online-Stimmen mancher Browser
  * würden den Text an einen fremden Server schicken und bleiben deshalb außen vor.
@@ -22,5 +23,8 @@
         var c = el.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll("svg,table"), function (x) { x.remove(); });
         syn.cancel(); var u = new root.SpeechSynthesisUtterance(words(c.textContent)); u.voice = v; u.lang = v.lang; u.rate = 0.88; syn.speak(u);
     }
-    root.SOR_SPEAK = { ready: function () { return !!voice(); }, say: say, stop: function () { if (syn) syn.cancel(); }, words: words };
+    // Einzelne Wörter in einer bestimmten Sprache (Deutsch, Englisch, Lernlisten)
+    function voiceFor(lang) { if (!syn) return null; var v = syn.getVoices().filter(function (x) { return x.localService && x.lang.toLowerCase().indexOf(lang) === 0; }); return v.filter(function (x) { return lang === "en" && /en[-_]gb/i.test(x.lang); })[0] || v.filter(function (x) { return x.default; })[0] || v[0] || null; }
+    function sayText(s, lang) { var v = voiceFor(lang); if (!v) return false; syn.cancel(); var u = new root.SpeechSynthesisUtterance(s); u.voice = v; u.lang = v.lang; u.rate = 0.85; syn.speak(u); return true; }
+    root.SOR_SPEAK = { has: function (lang) { return !!voiceFor(lang); }, sayText: sayText, ready: function () { return !!voice(); }, say: say, stop: function () { if (syn) syn.cancel(); }, words: words };
 })(window);
