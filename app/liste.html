@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="./modules/i18n.js?v=3.1.0"></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/app/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/app/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/app/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="SOR Mathe">
+<script src="./modules/pwa.js?v=3.2.0"></script>
+<link rel="stylesheet" href="./modules/sor-age.css?v=4.2.0">
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Your own study lists: create vocabulary and questions | Second-Order Resonance">Eigene Lernlisten: Vokabeln und Fragen selbst anlegen | Second-Order Resonance</title>
+<meta name="description" content="Eigene Vokabeln, Fragen oder Rechtschreibwörter eingeben und sofort üben: Auswählen, Schreiben, Karteikarten und Paare finden. Kostenlos und per Link teilbar." data-en-content="Enter your own vocabulary, questions or spelling words and practise right away. Free and shareable by link.">
+<meta name="theme-color" content="#0a0e1c">
+<link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.2.0">
+<link rel="stylesheet" href="./modules/sor-round.css?v=4.2.0">
+<style>
+  .hero h1{font-size:clamp(2rem,4.6vw,3.2rem);margin:0.4rem 0 0.5rem}
+  .hero p{color:var(--soft);max-width:44rem;margin-bottom:1.4rem}
+  .sec-t{font-size:1.35rem;margin:2.4rem 0 0.9rem}
+  .src{margin-top:2rem;color:var(--muted);font-size:0.85rem;line-height:1.6}
+  .ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:0.8rem}
+  .lc{display:grid;gap:0.25rem;text-align:left;font:inherit;color:var(--text);cursor:pointer;padding:1rem 1.1rem;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+  .lc:hover{border-color:var(--accent)}.lc strong{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;overflow-wrap:anywhere}.lc span{color:var(--muted);font-size:0.88rem}
+  .ed textarea{min-height:220px;resize:vertical;font:1rem/1.6 'IBM Plex Mono',monospace}
+  .row{display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center}
+  .two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0.7rem}
+  .pairs{list-style:none;padding:0;margin:1rem 0;display:grid;gap:0.35rem}
+  .pairs li{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;padding:0.5rem 0.9rem;border-radius:12px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+  .card3{min-height:210px;display:grid;place-items:center;text-align:center;font:600 clamp(1.3rem,4.6vw,2rem)/1.35 'Space Grotesk',sans-serif;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;width:100%;color:var(--text);padding:1.4rem;overflow-wrap:anywhere}
+  .card3.back{border-color:var(--accent);background:rgba(245,197,24,0.07)}
+  .mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,150px),1fr));gap:0.6rem}
+  .mem button{font:inherit;font-weight:600;min-height:84px;padding:0.6rem;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;overflow-wrap:anywhere}
+  .mem button.on{border-color:var(--accent);background:rgba(245,197,24,0.14)}.mem button.hit{border-color:var(--teal);background:rgba(53,224,196,0.14);opacity:0.55}.mem button.miss{border-color:var(--red)}
+  .msg{min-height:1.4rem;color:#ff8fa3;font-size:0.92rem}
+  @media (max-width:560px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="sorHeader" data-page="faecher"></div>
+<main class="wrap">
+  <div id="view"></div>
+  <div id="play" hidden></div>
+</main>
+
+<script src="./modules/sor-core.js?v=4.2.0"></script>
+<script src="./modules/rewards.js?v=4.2.0"></script>
+<script src="./data/cloud-config.js?v=3.6.0"></script>
+<script src="./modules/sor-cloud.js?v=4.2.0"></script>
+<script src="./modules/sor-gate.js?v=4.2.0"></script>
+<script src="./data/subjects.js?v=4.2.0"></script>
+<script src="./modules/sor-class.js?v=4.2.0"></script>
+<script src="./modules/sor-speak.js?v=4.2.0"></script>
+<script src="./modules/language-games.js?v=4.2.0"></script>
+<script src="./modules/sor-round.js?v=4.2.0"></script>
+<script src="./modules/sor-nav.js?v=4.0.0"></script>
+<script>
+(function () {
+    "use strict";
+    if (window.SOR_I18N) SOR_I18N.apply();
+    if (window.SOR_FX) SOR_FX.setContext({ level: 2 });
+    var $ = function (i) { return document.getElementById(i); }, view = $("view"), NAV = SOR_NAV, esc = NAV.esc, KEY = "sor-lists-v1", CLS = window.SOR_CLASS, MAX = 7900, shared = null;
+    var KINDS = { v: $t("Vokabeln oder Paare", "Vocabulary or pairs"), f: $t("Fragen und Antworten", "Questions and answers"), r: $t("Rechtschreibwörter", "Spelling words") };
+    var VORLAGEN = [
+        { t: $t("Einmaleins mit 7", "7 times table"), k: "f", p: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return [n + " · 7", String(n * 7)]; }) },
+        { t: $t("Bundesländer und Hauptstädte", "German states and capitals"), k: "v", p: "Baden-Württemberg=Stuttgart|Bayern=München|Brandenburg=Potsdam|Hessen=Wiesbaden|Mecklenburg-Vorpommern=Schwerin|Niedersachsen=Hannover|Nordrhein-Westfalen=Düsseldorf|Rheinland-Pfalz=Mainz|Saarland=Saarbrücken|Sachsen=Dresden|Sachsen-Anhalt=Magdeburg|Schleswig-Holstein=Kiel|Thüringen=Erfurt".split("|").map(function (x) { return x.split("="); }) },
+        { t: $t("Schwierige Wörter", "Difficult German words"), k: "r", p: ["Rhythmus", "Reparatur", "nämlich", "Verantwortung", "ziemlich", "Terrasse", "vielleicht", "Schifffahrt"].map(function (x) { return [x, ""]; }) }
+    ];
+    // ---------- Speicher: gelöschte Listen bleiben als Merker stehen, damit sie beim Abgleich nicht zurückkommen ----------
+    function all() { try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }
+    function store(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); window.dispatchEvent(new CustomEvent("sor-progress")); return true; } catch (e) { return false; } }
+    function mine() { var o = all(); return Object.keys(o).map(function (k) { return clean(o[k], k); }).filter(Boolean).sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); }); }
+    // Listen kommen auch aus Links: nur Text übernehmen, Länge und Anzahl begrenzen
+    function clean(o, id) {
+        if (!o || o.del || !Array.isArray(o.p)) return null;
+        var p = o.p.filter(Array.isArray).slice(0, 200).map(function (x) { return [String(x[0] === undefined ? "" : x[0]).trim().slice(0, 160), String(x[1] === undefined ? "" : x[1]).trim().slice(0, 160)]; }).filter(function (x) { return x[0] && (o.k === "r" || x[1]); });
+        return p.length ? { id: id || null, t: String(o.t || $t("Lernliste", "Study list")).slice(0, 80), k: KINDS[o.k] ? o.k : "v", p: p, at: o.at || "" } : null;
+    }
+    function topicId(l) { return "K-LISTE-" + (100000 + parseInt(SOR.sha256(l.k + "|" + l.p.map(function (x) { return x.join("="); }).join("|")).slice(0, 8), 16) % 900000); }
+    function encode(l) { var b = new TextEncoder().encode(JSON.stringify({ t: l.t, k: l.k, p: l.p })), s = ""; b.forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+    function decode(c) { try { var s = atob(c.replace(/-/g, "+").replace(/_/g, "/")), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i += 1) b[i] = s.charCodeAt(i); return clean(JSON.parse(new TextDecoder().decode(b))); } catch (e) { return null; } }
+    function parse(txt, k) { return txt.split(/\n/).map(function (z) { z = z.trim(); if (!z) return null; if (k === "r") return [z, ""]; var m = z.match(/^(.*?)\s*(?:=|;|\t)\s*(.*)$/); return m && m[1] && m[2] ? [m[1], m[2]] : { bad: z }; }).filter(Boolean); }
+
+    function hub() {
+        $("play").hidden = true; view.hidden = false; var L = mine();
+        view.innerHTML = '<div class="hero"><div class="kicker">' + $t("Eigene Lernlisten", "Your own study lists") + "</div><h1>" + $t('Üben, was <span class="serif" style="color:var(--accent)">du</span> brauchst', 'Practise what <span class="serif" style="color:var(--accent)">you</span> need') + "</h1><p>" + $t("Vokabeln, Fragen oder Rechtschreibwörter eintippen oder einfügen und sofort damit üben. Per Link kannst du eine Liste mit anderen teilen.", "Type or paste vocabulary, questions or spelling words and practise right away. Share a list with others by link.") + '</p><button class="btn btn-primary" type="button" data-new>+ ' + $t("Neue Liste", "New list") + "</button></div>" +
+            (L.length ? '<h2 class="sec-t">' + $t("Meine Listen", "My lists") + '</h2><div class="ls">' + L.map(function (l) { return '<button type="button" class="lc" data-open="' + esc(l.id) + '"><strong>' + esc(l.t) + "</strong><span>" + KINDS[l.k] + " · " + l.p.length + $t(" Einträge", " entries") + "</span>" + stars(l) + "</button>"; }).join("") + "</div>" : "") +
+            '<h2 class="sec-t">' + $t("Zum Ausprobieren", "Try one") + '</h2><div class="ls">' + VORLAGEN.map(function (l, i) { return '<button type="button" class="lc" data-tpl="' + i + '"><strong>' + esc(l.t) + "</strong><span>" + KINDS[l.k] + " · " + l.p.length + $t(" Einträge", " entries") + "</span></button>"; }).join("") + "</div>";
+    }
+    function stars(l) { var m = SOR_REWARDS.profile().mastery[topicId(l)]; return NAV.stars(m ? SOR_REWARDS.stars(m.score) : 0); }
+    function edit(l) {
+        var isNew = !l; l = l || { t: "", k: "v", p: [] };
+        view.innerHTML = '<div class="hero"><h1 style="font-size:1.9rem">' + (isNew ? $t("Neue Liste", "New list") : $t("Liste bearbeiten", "Edit list")) + '</h1></div><form class="card ed" id="ed" style="display:grid;gap:0.9rem"><div class="two"><div class="field"><label for="lt">' + $t("Titel", "Title") + '</label><input class="input" id="lt" maxlength="80" required value="' + esc(l.t) + '"></div><div class="field"><label for="lk">' + $t("Art", "Type") + '</label><select class="select" id="lk">' + Object.keys(KINDS).map(function (k) { return '<option value="' + k + '"' + (k === l.k ? " selected" : "") + ">" + KINDS[k] + "</option>"; }).join("") + '</select></div></div><div class="field"><label for="lp" id="lpl"></label><textarea class="input" id="lp" spellcheck="false">' + esc(l.p.map(function (x) { return l.k === "r" ? x[0] : x[0] + " = " + x[1]; }).join("\n")) + '</textarea></div><div class="msg" id="lm" role="alert"></div><div class="row"><button class="btn btn-primary" type="submit">' + $t("Speichern", "Save") + '</button><button class="btn btn-ghost" type="button" data-hub>' + $t("Abbrechen", "Cancel") + "</button></div></form>";
+        function hint() { var k = $("lk").value; $("lpl").textContent = k === "r" ? $t("Ein Wort pro Zeile", "One word per line") : $t("Ein Paar pro Zeile, getrennt durch = oder ; (aus Excel einfach einfügen)", "One pair per line, separated by = or ; (you can paste from Excel)"); $("lp").placeholder = k === "r" ? "Fahrrad\nnämlich" : k === "f" ? $t("Hauptstadt von Bayern = München\n7 · 8 = 56", "Capital of France = Paris\n7 · 8 = 56") : "dog = Hund\nautumn / fall = Herbst"; }
+        $("lk").onchange = hint; hint(); $("lt").focus();
+        $("ed").onsubmit = function (ev) {
+            ev.preventDefault(); var k = $("lk").value, p = parse($("lp").value, k), bad = p.filter(function (x) { return x.bad; });
+            if (bad.length) { $("lm").textContent = $t("In dieser Zeile fehlt das Trennzeichen =: ", "This line has no separator =: ") + bad[0].bad.slice(0, 60); return; }
+            if (p.length < 2) { $("lm").textContent = $t("Bitte mindestens zwei Einträge.", "Please add at least two entries."); return; }
+            if (p.length > 200) { $("lm").textContent = $t("Bitte höchstens 200 Einträge pro Liste.", "Please use at most 200 entries per list."); return; }
+            var o = all(), id = l.id || SOR.randomId(8); o[id] = { t: $("lt").value.trim(), k: k, p: p, at: new Date().toISOString() };
+            if (!store(o)) { $("lm").textContent = $t("Der Speicher deines Browsers ist voll oder gesperrt.", "Your browser storage is full or blocked."); return; }
+            show(clean(o[id], id));
+        };
+    }
+    function show(l) {
+        $("play").hidden = true; view.hidden = false; view.style.display = "";
+        var me = SOR.accounts.current(), cl = me && me.role === "lehrkraft" && CLS && CLS.available() ? SOR.school.classes(me.id).filter(function (c) { return c.remote; }) : [], code = encode(l), tooBig = code.length > MAX, m = l.k === "r" ? [["blitz", "⚡ " + $t("Blitzwörter", "Flash words")]] : [["wahl", "🃏 " + $t("Auswählen", "Choose")], ["tippen", "⌨️ " + $t("Schreiben", "Write")], ["karten", "🔄 " + $t("Karteikarten", "Flashcards")], ["paare", "🧩 " + $t("Paare finden", "Find pairs")]];
+        view.innerHTML = '<p style="margin-bottom:1rem"><button class="btn btn-ghost btn-sm" type="button" data-hub>← ' + $t("Alle Listen", "All lists") + '</button></p><div class="hero"><div class="kicker">' + KINDS[l.k] + "</div><h1>" + esc(l.t) + "</h1><p>" + l.p.length + $t(" Einträge", " entries") + " " + stars(l) + '</p></div><div class="row">' + m.map(function (x, i) { return '<button type="button" class="btn ' + (i ? "btn-ghost" : "btn-primary") + '" data-mode="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>" +
+            (cl.length ? '<form class="card" id="asg" style="margin-top:1.4rem"><strong>' + $t("Als Auftrag vergeben", "Set as an assignment") + '</strong><div class="row" style="margin-top:0.7rem"><select class="select" id="ac" style="width:auto" aria-label="' + $t("Klasse", "Class") + '">' + cl.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.name) + "</option>"; }).join("") + '</select><input class="input" id="ad" type="date" style="width:auto" aria-label="' + $t("Fällig am", "Due on") + '"><button class="btn btn-primary btn-sm" type="submit">' + $t("Vergeben", "Assign") + "</button></div></form>" : "") +
+            '<ul class="pairs">' + l.p.map(function (x) { return "<li><span>" + esc(x[0]) + "</span><span>" + esc(x[1]) + "</span></li>"; }).join("") + '</ul><div class="row">' + (l.id ? '<button class="btn btn-ghost btn-sm" type="button" id="bE">' + $t("Bearbeiten", "Edit") + '</button><button class="btn btn-ghost btn-sm" type="button" id="bS">' + $t("Link kopieren", "Copy link") + '</button><button class="btn btn-ghost btn-sm" type="button" id="bD" style="color:#ff8fa3">' + $t("Löschen", "Delete") + "</button>" : '<button class="btn btn-primary btn-sm" type="button" id="bK">' + $t("In meine Listen übernehmen", "Save to my lists") + "</button>") + '</div><p class="src">' + $t("Beim Teilen steckt die ganze Liste im Link. Schreib deshalb keine persönlichen Daten hinein.", "When you share, the whole list is inside the link. So do not put personal data in it.") + "</p>";
+        view.querySelectorAll("[data-mode]").forEach(function (b) { b.onclick = function () { start(l, b.getAttribute("data-mode")); }; });
+        if ($("bE")) $("bE").onclick = function () { edit(l); };
+        if ($("bD")) $("bD").onclick = function () { if (!window.confirm($t("Diese Liste löschen?", "Delete this list?"))) return; var o = all(); o[l.id] = { del: 1 }; store(o); hub(); };
+        if ($("bK")) $("bK").onclick = function () { var o = all(), id = SOR.randomId(8); o[id] = { t: l.t, k: l.k, p: l.p, at: new Date().toISOString() }; store(o); show(clean(o[id], id)); NAV.toast("✅ <span>" + $t("Gespeichert.", "Saved.") + "</span>"); };
+        if ($("bS")) $("bS").onclick = function () {
+            if (tooBig) { NAV.toast("<span>" + $t("Die Liste ist zu lang für einen Link. Teile sie in zwei Listen auf.", "The list is too long for a link. Split it into two lists.") + "</span>", 5000); return; }
+            var url = location.href.split("#")[0].split("?")[0] + "#l=" + code, ok = function () { NAV.toast("📋 <span>" + $t("Link kopiert.", "Link copied.") + "</span>"); };
+            if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { window.prompt($t("Link zum Kopieren:", "Link to copy:"), url); }); else window.prompt($t("Link zum Kopieren:", "Link to copy:"), url);
+        };
+        if ($("asg")) $("asg").onsubmit = function (ev) {
+            ev.preventDefault(); if (tooBig) { NAV.toast("<span>" + $t("Die Liste ist zu lang für einen Auftrag. Teile sie in zwei Listen auf.", "The list is too long for an assignment. Split it into two lists.") + "</span>", 5000); return; }
+            CLS.assign($("ac").value, { topicId: topicId(l), title: l.t, due: $("ad").value || null, link: "liste.html#l=" + code }).then(function (r) { NAV.toast(r.ok ? "📌 <span>" + $t("Auftrag vergeben.", "Assignment set.") + "</span>" : "<span>" + esc(r.error) + "</span>", 4000); });
+        };
+        window.scrollTo(0, 0);
+    }
+
+    // ---------- Üben ----------
+    function start(l, mode) {
+        var host = $("play"), back = function () { NAV.refresh(); show(l); };
+        view.hidden = true; host.hidden = false; host.innerHTML = ""; window.scrollTo(0, 0);
+        if (mode === "karten") return cards(host, l, back);
+        if (mode === "paare") return pairs(host, l, back);
+        SOR_ROUND.play(host, { topic: { id: topicId(l), topic: esc(l.t), href: "liste.html" }, back: back, difficulty: 0, make: function (ctx) {
+            var x = ctx.fresh(l.p, function (y) { return y[0]; });
+            if (mode === "blitz") return SOR_LANG_GAMES.flash(x[0], [2600, 2000, 1500][ctx.d - 1], "<strong>" + esc(x[0]) + "</strong>");
+            var turn = l.k === "v" && Math.random() < 0.5 && l.p.filter(function (y) { return y[1] === x[1]; }).length === 1, q = turn ? x[1] : x[0], a = turn ? x[0] : x[1], col = turn ? 0 : 1, info = "<strong>" + esc(x[0]) + "</strong> = <strong>" + esc(x[1]) + "</strong>";
+            var other = l.p.map(function (y) { return y[col]; }).filter(function (v, i, arr) { return v !== a && arr.indexOf(v) === i; });
+            if (mode === "wahl" && other.length) { var o = ctx.shuffle([a].concat(ctx.shuffle(other).slice(0, 3))); return { q: "<em>" + esc(q) + "</em>", kind: "choice", options: o.map(esc), answer: o.indexOf(a), info: info }; }
+            var alt = a.split(/\s*\/\s*/).filter(Boolean); if (/^[\d\s/.,]+$/.test(a)) alt = [a];
+            return { q: "<em>" + esc(q) + "</em>", kind: "text", strict: !/[a-zäöüß]/i.test(a), accept: alt.concat([a]), info: info };
+        } });
+    }
+    function bar(host, label, back) { host.innerHTML = '<div class="rd-top"><button type="button" class="x" aria-label="' + $t("Beenden", "Quit") + '">✕</button><span class="muted" style="flex:1">' + label + '</span></div><section class="rd-card"></section>'; host.querySelector(".x").onclick = back; return host.querySelector(".rd-card"); }
+    function shuffle(a) { return a.map(function (x) { return [Math.random(), x]; }).sort(function (x, y) { return x[0] - y[0]; }).map(function (x) { return x[1]; }); }
+    function cards(host, l, back) {
+        var deck = shuffle(l.p), done = 0, box = bar(host, esc(l.t), back);
+        (function next() {
+            if (!deck.length) { box.innerHTML = '<div class="rd-end"><div class="n">🎉</div><p class="muted">' + $t("Alle Karten gewusst.", "You knew all cards.") + '</p><div class="rd-act"><button type="button" class="btn btn-primary">' + $t("Zur Liste", "Back to the list") + "</button></div></div>"; box.querySelector(".btn").onclick = back; return; }
+            var x = deck[0], back2 = false;
+            box.innerHTML = '<p class="muted" style="margin-bottom:0.7rem">' + done + $t(" gewusst, noch ", " known, ") + deck.length + $t("", " to go") + '</p><button type="button" class="card3">' + esc(x[0]) + '</button><p class="muted" style="text-align:center;margin:0.7rem 0">' + $t("Tippe auf die Karte, um sie umzudrehen.", "Tap the card to flip it.") + '</p><div class="rd-act" style="visibility:hidden"><button type="button" class="btn btn-ghost" data-r="0">' + $t("Noch einmal", "Again") + '</button><button type="button" class="btn btn-primary" data-r="1">' + $t("Gewusst", "Knew it") + "</button></div>";
+            var c = box.querySelector(".card3"); c.onclick = function () { back2 = !back2; c.classList.toggle("back", back2); c.textContent = x[back2 ? 1 : 0]; box.querySelector(".rd-act").style.visibility = "visible"; };
+            box.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { deck.shift(); if (b.getAttribute("data-r") === "1") done += 1; else deck.splice(Math.min(3, deck.length), 0, x); next(); }; });
+        })();
+    }
+    function pairs(host, l, back) {
+        var uniq = shuffle(l.p).filter(function (x, i, a) { return a.findIndex(function (y) { return y[0] === x[0] || y[1] === x[1]; }) === i; }).slice(0, 6), box = bar(host, esc(l.t), back), tiles = shuffle(uniq.map(function (x, i) { return [i, x[0]]; }).concat(uniq.map(function (x, i) { return [i, x[1]]; }))), open = null, left = uniq.length, miss = 0;
+        box.innerHTML = '<h2 class="rd-q">' + $t("Tippe immer zwei Karten an, die zusammengehören.", "Tap two cards that belong together.") + '</h2><div class="mem">' + tiles.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + esc(x[1]) + "</button>"; }).join("") + '</div><div class="rd-foot" aria-live="polite"></div>';
+        box.querySelector(".mem").onclick = function (ev) {
+            var b = ev.target.closest("button"); if (!b || b.disabled || b === open) return;
+            if (!open) { open = b; b.classList.add("on"); return; }
+            var a = open, same = tiles[+a.getAttribute("data-i")][0] === tiles[+b.getAttribute("data-i")][0]; open = null; a.classList.remove("on");
+            if (same) { [a, b].forEach(function (x) { x.classList.add("hit"); x.disabled = true; }); left -= 1; } else { miss += 1; [a, b].forEach(function (x) { x.classList.add("miss"); }); setTimeout(function () { [a, b].forEach(function (x) { x.classList.remove("miss"); }); }, 500); }
+            if (!left) { box.querySelector(".rd-foot").innerHTML = '<div class="rd-fb ok"><strong>✓ ' + $t("Alle Paare gefunden!", "All pairs found!") + "</strong> " + (miss ? miss + $t(miss === 1 ? " Fehlversuch" : " Fehlversuche", miss === 1 ? " miss" : " misses") : $t("Ohne Fehler!", "Without a mistake!")) + '</div><div class="rd-act"><button type="button" class="btn btn-ghost" data-b>' + $t("Zur Liste", "Back to the list") + '</button><button type="button" class="btn btn-primary" data-n>' + $t("Noch einmal", "Play again") + "</button></div>"; box.querySelector("[data-b]").onclick = back; box.querySelector("[data-n]").onclick = function () { pairs(host, l, back); }; if (window.SOR_FX) SOR_FX.celebrate(box.querySelector(".rd-fb")); }
+        };
+    }
+
+    view.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-new],[data-open],[data-tpl],[data-hub]"); if (!b) return;
+        if (b.hasAttribute("data-new")) edit(null); else if (b.hasAttribute("data-hub")) hub();
+        else if (b.hasAttribute("data-tpl")) show(clean(VORLAGEN[+b.getAttribute("data-tpl")]));
+        else { var id = b.getAttribute("data-open"), l = clean(all()[id], id); if (l) show(l); }
+    });
+    function route() { var m = location.hash.match(/^#l=([A-Za-z0-9_-]+)$/); shared = m ? decode(m[1]) : null; if (shared) show(shared); else { if (m) NAV.toast("<span>" + $t("Dieser Link ist leider nicht lesbar.", "This link cannot be read, unfortunately.") + "</span>", 5000); hub(); } }
+    window.addEventListener("hashchange", route); route();
+    if (CLS && CLS.online()) CLS.pull().then(function (ok) { if (ok && shared && !view.hidden) show(shared); });
+})();
+</script>
+</body>
+</html>

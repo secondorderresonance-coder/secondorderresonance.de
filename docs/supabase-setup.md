@@ -60,8 +60,18 @@ Solange Schritt 5 nicht fertig ist: „Confirm email“ ausschalten. Konten sind
 - Brevo sitzt in Frankreich, Gmail ist ein US-Anbieter. Die Betreiber-Mail enthält deshalb nur Anzeigename, Rolle, Klasse, Stadt und Zeit.
 - Bei Brevo den Auftragsverarbeitungsvertrag (DPA) in den Kontoeinstellungen annehmen.
 
+## 8. Konten ohne E-Mail und Klassen online (ab v4.2.0, etwa 2 Minuten)
+1. Links **SQL Editor** → „New query“.
+2. Den kompletten Inhalt von `supabase/klassen.sql` einfügen → **Run**. Erwartet: „Success. No rows returned“.
+3. Test: auf `app/konto.html` abgemeldet nachsehen, ob oben „Ohne E-Mail starten“ steht. Danach als Lehrkraft eine Klasse anlegen und mit einem zweiten Browser per Code beitreten.
+
+Ohne diesen Schritt funktioniert alles wie bisher: Der Start ohne E-Mail bleibt ausgeblendet, und neue Klassen liegen nur im Browser der Lehrkraft. Das Skript am besten **vor** dem Veröffentlichen der Version ausführen, weil Schulseite und Datenschutz die neuen Funktionen schon beschreiben.
+
+Der Code eines Kindes steht nur einmal im Klartext auf dem Bildschirm und auf dem Ausdruck. In der Datenbank liegt nur eine Prüfsumme. Neue Codes kann nur die Lehrkraft erzeugen, die das Konto angelegt hat.
+
 ## Was die Website dann macht
 - Registrierung und Anmeldung laufen über Supabase. Alte Konten, die nur auf einem Gerät liegen, funktionieren weiter. Wer sich mit derselben Mailadresse registriert, nimmt seinen Fortschritt mit.
 - Der Lernstand wird nach jeder Übung automatisch hochgeladen und beim Anmelden auf einem anderen Gerät zusammengeführt.
 - „Konto löschen“ löscht das Online-Konto mit allen Daten sofort.
+- Kinder können ohne E-Mail starten, Klassen und Aufträge gelten auf allen Geräten (nach Schritt 8).
 - `app/welt.html` zeigt je Stadt einen Lichtstrahl, ohne Namen.

@@ -1,5 +1,5 @@
 /*
- * Prüft Geografie-, Chemie- und Geschichtsdaten sowie alle Geografie-Spiele. Aufruf: node tools/subjects-qa.js [Runden]
+ * Prüft Geografie-, Chemie-, Geschichts-, Deutsch- und Englischdaten sowie alle Geografie-Spiele. Aufruf: node tools/subjects-qa.js [Runden]
  *  - 196 Länder, Hauptstadt und Name eindeutig, Flaggen vorhanden, Nachbarn gegenseitig, Zahlen plausibel
  *  - 16 Bundesländer, Summe der Einwohner und Fläche stimmt
  *  - Spiele: vier verschiedene Antworten, Lösung passt, Reihenfolgen eindeutig
@@ -64,6 +64,26 @@ for (const m of win.SOR_SUBJECTS.of("geschichte")) for (const d of [1, 2, 3]) {
         if (m.chapter && CH[m.ch].still) check(q.still, at + " still fehlt");
     }
 }
-console.log(`subjects-qa: ${C.length} Länder, ${E.length} Elemente, ${H.events.length} Ereignisse, ${total} Geografie-Aufgaben, ${ids.length} Kapitel, ${nq} Quizfragen, ${win.SOR_PEOPLE.length} Personen, ${his} Geschichts-Aufgaben`);
+// Deutsch und Englisch: Daten eindeutig, jede Übung liefert lösbare Aufgaben
+for (const f of ["data/deutsch.js", "data/englisch.js", "modules/language-games.js"]) vm.runInContext(fs.readFileSync(path.join(root, "app", f), "utf8"), ctx);
+const DE = win.SOR_DE, EN = win.SOR_ENG; let spr = 0;
+const uniq = (l, k, m) => { const s = new Set(); l.forEach(x => { check(!s.has(x[k]), m + " doppelt: " + x[k]); s.add(x[k]); }); };
+uniq(DE.nomen, 2, "Nomen"); uniq(DE.richtig, 1, "Rechtschreibung"); uniq(DE.blitz, 1, "Blitzwort"); uniq(DE.verben, 1, "Verb"); uniq(EN.verben, 1, "verb"); uniq(EN.satz, 1, "Satz");
+for (const [n, l] of Object.entries(DE)) l.forEach(x => { check([1, 2, 3].includes(x[0]), n + ": Stufe " + x[1]); check(x.slice(1).every(words), n + ": leeres Feld " + x[1]); check(!x.some(dash), n + ": Gedankenstrich " + x[1]); });
+DE.nomen.forEach(x => check(["der", "die", "das"].includes(x[1]), "Artikel " + x[2])); DE.stolper.concat(EN.zeiten, EN.grammatik).forEach(x => check(x[1].includes("_"), "Lücke fehlt: " + x[1]));
+DE.faelle.concat(DE.satzglied, DE.wortart).forEach(x => check(/<[a-z]+>.+<\/[a-z]+>/.test(x[1]), "Markierung fehlt: " + x[1]));
+for (const th of EN.themen) { uniq(th.w, 1, th.id); uniq(th.w, 2, th.id); check(th.w.length >= 8, th.id + " zu kurz"); }
+for (const sub of ["deutsch", "englisch"]) for (const m of win.SOR_SUBJECTS.of(sub)) for (const d of [1, 2, 3]) {
+    const make = sub === "deutsch" ? win.SOR_LANG_GAMES.deutsch(m.key) : win.SOR_LANG_GAMES.englisch(m.key, []), at = m.id + "/" + d; let seen = {};
+    check(typeof make === "function", "Übung fehlt " + m.id); if (typeof make !== "function") continue;
+    for (let i = 0; i < N; i++) {
+        const q = make({ d, i, shuffle, pick, fresh: (l, k) => { let f = l.filter(x => !seen[k(x)]); if (!f.length) { seen = {}; f = l; } const x = pick(f); seen[k(x)] = true; return x; } }); spr++;
+        if (/undefined|NaN|\bnull\b/.test([q.q, q.options, q.info, q.accept, (q.items || []).map(x => x.html)].flat().filter(x => x !== undefined).join("|"))) errors.push(at + " Text: " + q.q);
+        if (q.kind === "choice") check(new Set(q.options).size === q.options.length && q.options.length >= 2 && q.answer >= 0, at + " Antworten: " + q.q + " " + q.options);
+        if (q.kind === "text") check(q.accept.length && q.accept.every(words), at + " Lösung fehlt: " + q.q);
+        if (q.kind === "order") check(new Set(q.items.map(x => x.html)).size === q.items.length, at + " gleiche Bausteine: " + q.q);
+    }
+}
+console.log(`subjects-qa: ${C.length} Länder, ${E.length} Elemente, ${H.events.length} Ereignisse, ${total} Geografie-Aufgaben, ${ids.length} Kapitel, ${nq} Quizfragen, ${win.SOR_PEOPLE.length} Personen, ${spr} Sprach- und ${his} Geschichts-Aufgaben`);
 if (errors.length) { [...new Set(errors)].slice(0, 30).forEach(e => console.log(" - " + e)); console.log("\nResult: FAILED"); process.exit(1); }
 console.log("Result: OK");

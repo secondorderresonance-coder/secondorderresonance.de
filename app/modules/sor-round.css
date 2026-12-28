@@ -56,4 +56,11 @@
 .rd-end .rd-act{justify-content:center}.rd-end .rd-act .btn-primary{margin-left:0}
 @media (max-width:620px){.rd-opts{grid-template-columns:1fr}.rd-opts.two,.rd-opts.pics{grid-template-columns:1fr 1fr}.rd-card{padding:1rem}.rd-opt.big{padding:0.8rem 0.5rem}.rd-act .btn-primary{margin-left:0;width:100%}.rd-globe{height:52vh}}
 /* Platz für Resi, damit sie keine Antwort verdeckt */
-html[data-age="kid"] #play{padding-bottom:7rem}
+@media (min-width:1431px){html[data-age="kid"] #play{padding-bottom:7rem}}
+/* Deutsch, Englisch, Lernlisten */
+.lk{display:inline-block;min-width:3.4em;border-bottom:3px solid var(--accent);margin:0 0.1em;line-height:1}
+.rd-q br+em,.rd-q em{font-style:normal}
+.flash{font:700 clamp(1.7rem,7vw,2.8rem)/1.2 'Space Grotesk',sans-serif;text-align:center;min-height:3.4rem;display:grid;place-items:center;padding:1rem;border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid var(--line);margin-bottom:0.9rem;overflow-wrap:anywhere}
+.flash-act{display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem}
+.rd-opts.words{display:flex;flex-wrap:wrap;gap:0.55rem}.rd-opts.words .rd-opt{width:auto;padding:0.6rem 0.9rem;gap:0.55rem}
+.rd-line{min-height:2.6rem;padding:0.55rem 0.9rem;margin-bottom:0.9rem;border-bottom:3px solid var(--line);font-size:1.1rem;font-weight:600;overflow-wrap:anywhere}

@@ -32,12 +32,12 @@
         return H.fig(s, 320, 142, t("Balken mit Lasten", "Beam with loads"));
     }
     function trussFig(alpha, extraH) {
-        var w = 220, h = Math.min(110, w / 2 * Math.tan(M.rad(alpha))), x0 = 50, yb = 135, xa = x0 + w / 2, ya = yb - h, s = "";
+        var w = 220, h = Math.min(110, w / 2 * Math.tan(M.rad(alpha))), x0 = 50, yb = 150, xa = x0 + w / 2, ya = yb - h, s = "";
         s += '<path d="M' + x0 + " " + yb + " L" + xa + " " + ya.toFixed(1) + " L" + (x0 + w) + " " + yb + ' Z" fill="none" stroke="' + INK + '" stroke-width="2.2"/>';
         s += arrowSvg(xa, ya - 34, xa, ya - 4, Y, 2.4) + txt(xa + 8, ya - 24, "F", Y, "start");
         if (extraH) s += arrowSvg(xa - 40, ya, xa - 6, ya, T, 2.4) + txt(xa - 44, ya - 6, "H", T, "end");
         s += supports(x0, yb, false) + supports(x0 + w, yb, true) + txt(x0 + 34, yb - 6, "α") + txt(x0 + w / 4 - 12, (yb + ya) / 2, "1", INK) + txt(x0 + 3 * w / 4 + 12, (yb + ya) / 2, "2", INK) + txt(xa, yb + 14, "3", INK);
-        return H.fig(s, 320, 172, t("Dreiecksfachwerk", "Triangular truss"));
+        return H.fig(s, 320, 187, t("Dreiecksfachwerk", "Triangular truss"));
     }
 
     // ================= TM 1 =================

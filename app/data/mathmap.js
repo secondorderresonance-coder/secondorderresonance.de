@@ -17,8 +17,8 @@
         { id: "algebra", x: 700, y: 830, t: { de: "Algebra-Hochland", en: "Algebra highlands" } },
         { id: "analysis", x: 900, y: 255, t: { de: "Analysis-Gebirge", en: "Analysis mountains" } },
         { id: "linalg", x: 1160, y: 775, t: { de: "Matrix-Stadt", en: "Matrix city" } },
-        { id: "dgl", x: 1370, y: 615, t: { de: "Delta der Veränderung", en: "Delta of change" } },
-        { id: "stochastik", x: 1290, y: 975, t: { de: "Zufalls-Inseln", en: "Islands of chance" } },
+        { id: "dgl", x: 1330, y: 640, t: { de: "Delta der Veränderung", en: "Delta of change" } },
+        { id: "stochastik", x: 1310, y: 1010, t: { de: "Zufalls-Inseln", en: "Islands of chance" } },
         { id: "logik", x: 1400, y: 215, t: { de: "Kap der Logik", en: "Cape of logic" } }
     ];
     var NODES = [

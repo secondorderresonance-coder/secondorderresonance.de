@@ -11,13 +11,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
-<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
+<link rel="stylesheet" href="./modules/sor-age.css?v=4.2.0">
 <script src="./modules/sor-fx.js?v=4.0.0"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mein Profil | Second-Order Resonance</title>
     <meta name="description" content="Dein persönliches SOR-Lernprofil: XP, Streak, Achievements und Aktivitätshistorie.">
     <meta name="theme-color" content="#1a1a2e">
     <style>
+  html{scroll-padding-top:92px}
         :root {
             --primary: #1a1a2e;
             --secondary: #16213e;
@@ -522,13 +523,14 @@
             }
 
             const medals = ['🥇', '🥈', '🥉'];
+            const safe = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
             container.innerHTML = entries.slice(0, 10).map((e, i) => {
                 const isMe = e.username === currentUsername;
                 const rank = medals[i] || (i + 1);
                 return `<div class="lb-row${isMe ? ' lb-me' : ''}">
                     <div class="lb-rank">${rank}</div>
-                    <div class="lb-avatar-sm" style="background:${e.avatarColor}">${e.username.charAt(0).toUpperCase()}</div>
-                    <div class="lb-name">${e.username}${isMe ? ' <span style="color:var(--gold);font-size:0.75rem">(du)</span>' : ''}</div>
+                    <div class="lb-avatar-sm" style="background:${safe(e.avatarColor)}">${safe(e.username.charAt(0).toUpperCase())}</div>
+                    <div class="lb-name">${safe(e.username)}${isMe ? ' <span style="color:var(--gold);font-size:0.75rem">(du)</span>' : ''}</div>
                     <div class="lb-xp">${e.xp} XP</div>
                 </div>`;
             }).join('');

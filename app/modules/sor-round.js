@@ -8,6 +8,7 @@
  *   Aufgabe:
  *     { q, kind: "choice", options: [html], answer, cls }      Auswahl, cls "two" | "pics" | ""
  *     { q, kind: "text", accept: [..], show }                  Eingabe, Akzente und Großschreibung sind egal
+ *                                                              mit strict: true zählt die genaue Schreibweise
  *     { q, kind: "order", items: [{ html, v, val }] }          antippen in aufsteigender Reihenfolge von v
  *     { q, kind: "custom", mount(el, api) }                    eigene Fläche, meldet api.done(ok, ersterVersuch)
  *     dazu optional: clues [html] mit open (Anzahl offen), reveal(el), info (Erklärung nach der Antwort)
@@ -18,6 +19,7 @@
     "use strict";
     var t = root.$t || function (de) { return de; }, doc = root.document;
     function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]/g, ""); }
+    function exact(s) { return String(s || "").trim().replace(/\s+/g, " ").replace(/[’`´]/g, "'"); }
     function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i -= 1) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
     function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
     function bestKey(id) { return "sor-best-" + id; }
@@ -75,13 +77,15 @@
             var f = doc.createElement("form"); f.className = "rd-text";
             f.innerHTML = '<input class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' + t("Antwort", "Answer") + '" placeholder="' + t("Antwort eintippen", "Type your answer") + '"><button class="btn btn-primary" type="submit">' + t("Prüfen", "Check") + "</button>";
             body.appendChild(f); var inp = f.querySelector("input"); inp.focus({ preventScroll: true });
-            f.onsubmit = function (e) { e.preventDefault(); if (phase !== "ask" || !inp.value.trim()) return; var v = norm(inp.value), ok = cur.accept.some(function (a) { return norm(a) === v; }); inp.disabled = true; f.querySelector("button").hidden = true; done(ok, true); };
+            f.onsubmit = function (e) { e.preventDefault(); if (phase !== "ask" || !inp.value.trim()) return; var v = norm(inp.value), ok = cur.accept.some(cur.strict ? function (a) { return exact(a) === exact(inp.value); } : function (a) { return norm(a) === v; });
+                if (cur.strict && !ok && cur.accept.some(function (a) { return norm(a) === v; })) cur.info = t("Fast! Achte auf die genaue Schreibweise. ", "Almost! Watch the exact spelling. ") + (cur.info || "");
+                inp.disabled = true; f.querySelector("button").hidden = true; done(ok, true); };
         }
         function order(body, foot) {
-            var w = doc.createElement("div"), seq = [], items = cur.items; w.className = "rd-opts rd-order";
+            var w = doc.createElement("div"), seq = [], items = cur.items; w.className = "rd-opts rd-order" + (cur.inline ? " words" : ""); var line = null; if (cur.inline) { line = doc.createElement("p"); line.className = "rd-line"; line.setAttribute("aria-live", "polite"); body.appendChild(line); }
             w.innerHTML = items.map(function (x, k) { return '<button type="button" class="rd-opt" data-k="' + k + '"><kbd>·</kbd><span>' + x.html + '</span><span class="rd-val"></span></button>'; }).join(""); body.appendChild(w);
             var bs = w.querySelectorAll(".rd-opt");
-            function marks() { bs.forEach(function (b, k) { var p = seq.indexOf(k); b.classList.toggle("set", p !== -1); b.querySelector("kbd").textContent = p === -1 ? "·" : p + 1; }); }
+            function marks() { bs.forEach(function (b, k) { var p = seq.indexOf(k); b.classList.toggle("set", p !== -1); b.querySelector("kbd").textContent = p === -1 ? "·" : p + 1; }); if (line) line.innerHTML = seq.map(function (k) { return items[k].html; }).join(" "); }
             w.onclick = function (e) {
                 var b = e.target.closest(".rd-opt"); if (!b || phase !== "ask") return; var k = +b.getAttribute("data-k"), p = seq.indexOf(k);
                 if (p !== -1) seq.splice(p); else seq.push(k);

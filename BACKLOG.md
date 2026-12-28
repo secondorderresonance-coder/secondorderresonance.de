@@ -21,8 +21,12 @@
 ## P1
 - [x] v3.9.0: teacher feedback: number range grades 1 to 4, halbschriftlich rechnen, grade 13 (G9, LehrplanPLUS Bayern), less text in grades 1 and 2, practice page split into Grundschule / Klasse 5–13 / Studium, broken tile in the course plan
 - [x] v4.1.0: history section with 48 chapters, 235 quiz questions, six games and timeline
+- [x] v4.2.0: start without email, classes across devices, German, English, own study lists, overlap fixes
+- [ ] Owner: run `supabase/klassen.sql` (docs/supabase-setup.md, step 8) before v4.2.0 goes live
+- [ ] Final test per topic with a trophy (ten mixed tasks, no hints)
+- [ ] Have a German and an English teacher review `app/data/deutsch.js` and `app/data/englisch.js`
 - [ ] Have a history teacher review the 48 chapters (start with grade 9 and Israel/Palestine)
-- [ ] Check the four CodeQL alerts in `lernpfad.html` and `pruefung.html`
+- [ ] Close the three older CodeQL alerts in `pruefung.html` (checked for v4.2.0: typed answers are escaped before output, so they look like false positives) and the one in `lernpfad.html`
 - [x] v4.0.0: subjects geography, chemistry and history with 14 games, audit of all pages, menu button on small phones
 - [x] Correct outdated statements on `schulen.html` and `lehrer.html` ("no server", data processing agreement not needed yet): online accounts run on Supabase since v3.6.0
 - [x] v3.8.0: account required for solving tasks, 3-task trial without account, exams only with account, previews stay visible
@@ -31,7 +35,7 @@
 - [x] v3.1.0: stacked integral limits, six foundation courses with 36 lessons (TM 1, TM 2, transformation matrices, PID, thermodynamics, statistics), Physics & Engineering practice area, English version with DE/EN switcher
 - [x] v3.0.0: exercise engine with 93 verified generators for all 84 topics, practice player, accounts with roles, rewards, teacher dashboard, 3D lab, self-hosted assets, school and privacy pages
 - [ ] Owner: add postal address to the Impressum and have `datenschutz.html` legally reviewed before offering the site to schools
-- [ ] Connect `SOR.useAdapter()` to a real backend (auth + class sync) so join codes work across devices; until then progress travels by share link
+- [x] Class sync so join codes work across devices (v4.2.0, `sor-class.js` and `supabase/klassen.sql`)
 - [x] Make the Lernpfad archive-driven with 6 stages, sections, lessons, and 80%-completion unlock feedback
 - [x] Make the public homepage open with the Lernstrasse as the primary first-viewport entry
 - [x] Constrain Lernstrasse lessons to exact archive level/sublevel/topic tasks and add section tests
@@ -64,7 +68,10 @@
 - [ ] Merge or retire the old pages `app/index.html`, `profil.html` and `lernpfad.html`: they repeat newer pages and are German only
 - [ ] Geography part 2: rivers, mountains, seas, climate zones, European Union
 - [ ] History part 2: picture and map sources, longer texts for grades 11 to 13, exam questions with operators
-- [ ] More subjects on `SOR_ROUND`: biology (body, cells), English vocabulary
+- [ ] More subjects on `SOR_ROUND`: biology (body, cells), Sachunterricht for grades 1 to 4 (body, animals, traffic, weather)
+- [ ] More small lessons for grades 1 to 4, German reading texts with questions, reading aloud for all primary school tasks
+- [ ] German as a second language: picture words, simple instructions, hints in further languages
+- [ ] English: more topics up to 500 words, recorded or reviewed audio for listening tasks
 - [ ] Yearly update of the World Bank figures (`docs/geografie-daten.md`)
 - [ ] Add a dedicated FEM topic with generators so the L6 "FEM" chip no longer points to the weak-formulation topic (CM-E-34)
 - [ ] Store apps: Trusted Web Activity for the Play Store and a Capacitor shell for iOS (needs developer accounts and signing keys)

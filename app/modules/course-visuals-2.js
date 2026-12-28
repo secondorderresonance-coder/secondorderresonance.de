@@ -247,7 +247,7 @@
         var s = rect(10, 40, 50, 100, "rgba(255,255,255,0.08)", M) + ln(10, 140, 230, 140, M, 1.2);
         var pd = "M60 40 Q140 40 200 140";
         s += '<path d="' + pd + '" fill="none" stroke="' + M + '" stroke-width="1.2" stroke-dasharray="4 5"/>' + moving(pd, Y, 6, 2.4);
-        s += arrow(60, 40, 100, 40, T, 2.4, 0.3) + pop(txt(80, 32, "v₀", T, 11), 0.3) + pop(txt(38, 92, "h", W, 11) + txt(130, 152, "w = v₀ · √(2h/g)", W, 10), 0.6);
+        s += arrow(60, 40, 100, 40, T, 2.4, 0.3) + pop(txt(80, 32, "v₀", T, 11), 0.3) + pop(txt(38, 92, "h", W, 11) + txt(130, 144, "w = v₀ · √(2h/g)", W, 10), 0.6);
         return svg(s, t("Waagerechter Wurf von einem Tisch", "Horizontal throw from a table"));
     };
     REG.lens = function () {

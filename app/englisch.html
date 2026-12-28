@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<script src="./modules/i18n.js?v=3.1.0"></script>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/app/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/app/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/app/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="SOR Mathe">
+<script src="./modules/pwa.js?v=3.2.0"></script>
+<link rel="stylesheet" href="./modules/sor-age.css?v=4.2.0">
+<script src="./modules/sor-fx.js?v=4.0.0"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-en="Practise English: vocabulary, listening, verbs and grammar | Second-Order Resonance">Englisch üben: Vokabeln, Hören, Verben und Grammatik | Second-Order Resonance</title>
+<meta name="description" content="Englisch lernen mit 192 Vokabeln in zwölf Themen, Hörübungen, 40 unregelmäßigen Verben, Zeitformen, Grammatik und Satzbau." data-en-content="Learn English with 192 words in twelve topics, listening, 40 irregular verbs, tenses, grammar and sentence building.">
+<meta name="theme-color" content="#0a0e1c">
+<link rel="stylesheet" href="./vendor/fonts/fonts.css?v=3.0.0">
+<link rel="stylesheet" href="./modules/sor-ui.css?v=4.2.0">
+<link rel="stylesheet" href="./modules/sor-round.css?v=4.2.0">
+<style>
+  .hero h1{font-size:clamp(2rem,4.6vw,3.2rem);margin:0.4rem 0 0.5rem}
+  .hero p{color:var(--soft);max-width:44rem;margin-bottom:1.4rem}
+  .sec-t{font-size:1.35rem;margin:2.4rem 0 0.9rem}
+  .src{margin-top:2rem;color:var(--muted);font-size:0.85rem;line-height:1.6}
+  .th{display:flex;flex-wrap:wrap;gap:0.5rem;margin:0.4rem 0 1.4rem}
+  .th button{font:inherit;font-size:0.92rem;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0.45rem 0.9rem;cursor:pointer}
+  .th button[aria-pressed="true"]{border-color:var(--accent);background:rgba(245,197,24,0.12);color:var(--text)}
+</style>
+</head>
+<body>
+<div id="sorHeader" data-page="faecher"></div>
+<main class="wrap">
+  <div id="hub">
+    <div class="hero">
+      <div class="kicker" data-en="English">Englisch</div>
+      <h1 data-en="English that <span class=&quot;serif&quot; style=&quot;color:var(--accent)&quot;>sticks</span>">Englisch, <span class="serif" style="color:var(--accent)">das hängen bleibt</span></h1>
+      <p data-en="Vocabulary, listening, verbs, grammar and sentence building. Pick topics or practise everything mixed.">Vokabeln, Hören, Verben, Grammatik und Sätze bauen. Wähle Themen aus oder übe alles gemischt.</p>
+    </div>
+    <div class="filters" id="diff" role="group" aria-label="Schwierigkeit" data-en-aria-label="Difficulty"></div>
+    <p class="muted" style="font-size:0.92rem" data-en="Vocabulary topics (none selected means all):">Vokabelthemen (keine Auswahl heißt alle):</p>
+    <div class="th" id="themes" role="group" aria-label="Vokabelthemen" data-en-aria-label="Vocabulary topics"></div>
+    <div id="modes"></div>
+    <p class="muted" style="margin-top:1.6rem"><a href="liste.html" data-en="Practise your own words: create a study list →">Eigene Wörter üben: Lernliste anlegen →</a></p>
+    <p class="src" data-en="British English, American spellings count too. Words are only read aloud with voices stored on your device. Found a mistake? Write to <a href=&quot;mailto:secondorderresonance@gmail.com&quot;>secondorderresonance@gmail.com</a>.">Britisches Englisch, amerikanische Schreibweisen zählen auch. Vorgelesen wird nur mit Stimmen, die auf deinem Gerät liegen. Fehler gefunden? Schreib an <a href="mailto:secondorderresonance@gmail.com">secondorderresonance@gmail.com</a>.</p>
+  </div>
+  <div id="play" hidden></div>
+</main>
+
+<script src="./modules/sor-core.js?v=4.2.0"></script>
+<script src="./modules/rewards.js?v=4.2.0"></script>
+<script src="./data/cloud-config.js?v=3.6.0"></script>
+<script src="./modules/sor-cloud.js?v=4.2.0"></script>
+<script src="./modules/sor-gate.js?v=4.2.0"></script>
+<script src="./data/subjects.js?v=4.2.0"></script>
+<script src="./data/englisch.js?v=4.2.0"></script>
+<script src="./modules/sor-speak.js?v=4.2.0"></script>
+<script src="./modules/language-games.js?v=4.2.0"></script>
+<script src="./modules/sor-round.js?v=4.2.0"></script>
+<script src="./modules/sor-nav.js?v=4.0.0"></script>
+<script>
+(function () {
+    "use strict";
+    if (window.SOR_I18N) SOR_I18N.apply();
+    if (window.SOR_FX) SOR_FX.setContext({ level: 2 });
+    var $ = function (i) { return document.getElementById(i); };
+    var diff = SOR_ROUND.chips($("diff"), [["0", $t("Passt sich an", "Adapts to you")], ["1", $t("Leicht", "Easy")], ["2", $t("Mittel", "Medium")], ["3", $t("Schwer", "Hard")]], "sor-eng-diff");
+    var KEY = "sor-eng-themen", sel = []; try { sel = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { sel = []; }
+    if (!Array.isArray(sel)) sel = [];
+    function draw() { $("themes").innerHTML = SOR_ENG.themen.map(function (x) { return '<button type="button" data-t="' + x.id + '" aria-pressed="' + (sel.indexOf(x.id) !== -1) + '"><span aria-hidden="true">' + x.icon + "</span> " + $t(x.de, x.en) + "</button>"; }).join(""); }
+    $("themes").addEventListener("click", function (ev) { var b = ev.target.closest("[data-t]"); if (!b) return; var id = b.getAttribute("data-t"), i = sel.indexOf(id); if (i === -1) sel.push(id); else sel.splice(i, 1); try { localStorage.setItem(KEY, JSON.stringify(sel)); } catch (e) { /* ohne Speicher */ } draw(); });
+    draw();
+    SOR_ROUND.page({ subject: "englisch", make: function (k) { return SOR_LANG_GAMES.englisch(k, sel); }, difficulty: function () { return +diff.get(); } });
+})();
+</script>
+</body>
+</html>

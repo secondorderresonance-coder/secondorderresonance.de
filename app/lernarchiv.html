@@ -11,12 +11,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="SOR Mathe">
 <script src="./modules/pwa.js?v=3.2.0"></script>
-<link rel="stylesheet" href="./modules/sor-age.css?v=3.9.0">
+<link rel="stylesheet" href="./modules/sor-age.css?v=4.2.0">
 <script src="./modules/sor-fx.js?v=4.0.0"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lernarchiv | Second-Order Resonance</title>
     <meta name="description" content="Skalierbares Mathe-Lernarchiv mit Levelstruktur, Aufgabenbrowser und 30-Fragen-Einstufungstest.">
     <style>
+  html{scroll-padding-top:92px}
         :root {
             --primary: #1a1a2e;
             --secondary: #16213e;
@@ -647,7 +648,7 @@
             <div class="visual-layout">
                 <div class="visual-panel">
                     <h3>Geometrie zum Anfassen</h3>
-                    <p class="muted">Das Modul startet bewusst einfach: zwei Regler, ein rechtwinkliges Dreieck und die Flächen auf allen drei Seiten.</p>
+                    <p class="muted">Stelle die beiden Katheten ein. Auf jeder Seite liegt ein Quadrat, und seine Zahl ist die Fläche.</p>
                     <div class="visual-controls">
                         <div class="visual-control">
                             <label for="pythagorasA">Kathete a <strong id="pythagorasAValue">6</strong></label>
@@ -658,18 +659,17 @@
                             <input id="pythagorasB" type="range" min="2" max="12" step="1" value="8">
                         </div>
                     </div>
-                    <div class="formula-line" id="pythagorasFormula">6^2 + 8^2 = 10.00^2</div>
+                    <div class="formula-line" id="pythagorasFormula">6² + 8² = 36 + 64 = 100 = 10²</div>
                     <div class="visual-metrics">
-                        <div class="visual-metric"><strong id="pythagorasHypotenuse">10.00</strong><span>Hypotenuse c</span></div>
-                        <div class="visual-metric"><strong id="pythagorasAreaSum">100</strong><span>a^2 + b^2</span></div>
-                        <div class="visual-metric"><strong id="pythagorasAreaC">100.00</strong><span>c^2</span></div>
-                        <div class="visual-metric"><strong id="pythagorasRatio">1.00</strong><span>Vergleich c^2 / (a^2+b^2)</span></div>
+                        <div class="visual-metric"><strong id="pythagorasHypotenuse">10</strong><span>Hypotenuse c</span></div>
+                        <div class="visual-metric"><strong id="pythagorasAreaSum">100</strong><span>a² + b²</span></div>
+                        <div class="visual-metric"><strong id="pythagorasAreaC">100</strong><span>c²</span></div>
                     </div>
                     <div class="pill-row" style="margin-top:1rem">
                         <button type="button" class="ghost-btn" id="pythagorasArchiveBtn">Archiv auf Geometrie setzen</button>
                         <a class="detail-link" href="../index.html#pythagoras-preview">Zur Website-Vorschau</a>
                     </div>
-                    <p class="visual-note">Dieses erste Visual ist als Fundament gedacht. Später können hier animierte Beweise, Aufgabenpfade und Missionen anschließen.</p>
+                    <p class="visual-note">Probiere 3 und 4, 6 und 8 oder 5 und 12: Dann ist auch die Hypotenuse eine ganze Zahl.</p>
                 </div>
                 <div class="visual-canvas">
                     <svg id="pythagorasSvg" viewBox="0 0 520 360" role="img" aria-label="Interaktive Pythagoras-Visualisierung"></svg>
@@ -739,7 +739,7 @@
     <script src="./data/coverage-matrix.js?v=3.9.0"></script>
     <script src="./modules/topic-visuals.js?v=3.9.0"></script>
     <script src="./modules/sor-workpad.js?v=3.7.0"></script>
-    <script src="./modules/sor-gate.js?v=3.8.0"></script>
+    <script src="./modules/sor-gate.js?v=4.2.0"></script>
     <script>
         const data = window.SOR_ARCHIVE;
         const tasks = data.tasks.slice();
@@ -1344,43 +1344,41 @@
 
             const a = pythagorasState.a;
             const b = pythagorasState.b;
-            const scale = 16;
-            const ax = a * scale;
-            const by = b * scale;
-            const origin = { x: 170, y: 255 };
-            const pointB = { x: origin.x + ax, y: origin.y };
-            const pointC = { x: origin.x, y: origin.y - by };
             const hyp = Math.sqrt(a * a + b * b);
-            const normal = { x: -by / hyp, y: -ax / hyp };
-            const offset = { x: normal.x * hyp * scale, y: normal.y * hyp * scale };
-            const pointD = { x: pointB.x + offset.x, y: pointB.y + offset.y };
-            const pointE = { x: pointC.x + offset.x, y: pointC.y + offset.y };
+            // Maßstab so wählen, dass Dreieck und alle drei Quadrate immer ganz ins Bild passen
+            const scale = Math.min(484 / (a + 2 * b), 332 / (2 * a + b));
+            const ax = a * scale, by = b * scale;
+            const ox = (520 - (ax + 2 * by)) / 2 + by, oy = (360 - (2 * ax + by)) / 2 + ax + by;
+            const B = [ox + ax, oy], C = [ox, oy - by], D = [B[0] + by, B[1] - ax], E = [C[0] + by, C[1] - ax];
+            const mark = Math.min(13, ax * 0.4, by * 0.4);
+            const format = value => Number(value).toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
 
-            const format = value => Number(value).toFixed(2);
             document.getElementById("pythagorasAValue").textContent = String(a);
             document.getElementById("pythagorasBValue").textContent = String(b);
             document.getElementById("pythagorasHypotenuse").textContent = format(hyp);
             document.getElementById("pythagorasAreaSum").textContent = String(a * a + b * b);
-            document.getElementById("pythagorasAreaC").textContent = format(hyp * hyp);
-            document.getElementById("pythagorasRatio").textContent = format((hyp * hyp) / (a * a + b * b));
-            document.getElementById("pythagorasFormula").textContent = `${a}^2 + ${b}^2 = ${format(hyp)}^2`;
+            document.getElementById("pythagorasAreaC").textContent = String(a * a + b * b);
+            document.getElementById("pythagorasFormula").textContent = `${a}² + ${b}² = ${a * a} + ${b * b} = ${a * a + b * b} ${Number.isInteger(hyp) ? "=" : "≈"} ${format(hyp)}²`;
 
+            // Beschriftung steht nur in den Quadraten, dadurch kann sich nichts überdecken
+            const label = (x, y, side, name, value, area, color) => {
+                if (side < 34) return `<text x="${x}" y="${y + 5}" fill="${color}" text-anchor="middle" font-size="13" font-weight="700">${area}</text>`;
+                if (side < 92) return `<text x="${x}" y="${y + 5}" fill="${color}" text-anchor="middle" font-size="${side < 64 ? 13 : 16}" font-weight="700">${side < 64 ? area : name + "² = " + area}</text>`;
+                return `<text x="${x}" y="${y - 3}" fill="${color}" text-anchor="middle" font-size="18" font-weight="700">${name}² = ${area}</text><text x="${x}" y="${y + 19}" fill="${color}" text-anchor="middle" font-size="15">${name} ${Number.isInteger(value) ? "=" : "≈"} ${format(value)}</text>`;
+            };
+            const pts = list => list.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ");
             svg.innerHTML = `
-                <rect x="0" y="0" width="520" height="360" fill="transparent"></rect>
-                <polygon points="${origin.x},${origin.y} ${pointB.x},${pointB.y} ${pointC.x},${pointC.y}" fill="rgba(233,69,96,0.18)" stroke="#e94560" stroke-width="3"></polygon>
-                <rect x="${origin.x}" y="${origin.y}" width="14" height="14" fill="none" stroke="#f5c518" stroke-width="2"></rect>
-                <rect x="${origin.x}" y="${origin.y}" width="${ax}" height="${ax}" transform="translate(0 ${ax}) scale(1 -1)" fill="rgba(74,222,128,0.14)" stroke="#4ade80" stroke-width="2"></rect>
-                <rect x="${origin.x - by}" y="${origin.y - by}" width="${by}" height="${by}" fill="rgba(96,165,250,0.14)" stroke="#60a5fa" stroke-width="2"></rect>
-                <polygon points="${pointC.x},${pointC.y} ${pointB.x},${pointB.y} ${pointD.x},${pointD.y} ${pointE.x},${pointE.y}" fill="rgba(245,197,24,0.16)" stroke="#f5c518" stroke-width="2"></polygon>
-                <line x1="${origin.x}" y1="${origin.y}" x2="${pointB.x}" y2="${pointB.y}" stroke="#4ade80" stroke-width="4"></line>
-                <line x1="${origin.x}" y1="${origin.y}" x2="${pointC.x}" y2="${pointC.y}" stroke="#60a5fa" stroke-width="4"></line>
-                <line x1="${pointC.x}" y1="${pointC.y}" x2="${pointB.x}" y2="${pointB.y}" stroke="#f5c518" stroke-width="4"></line>
-                <text x="${origin.x + ax / 2}" y="${origin.y + 24}" fill="#4ade80" text-anchor="middle" font-size="18" font-weight="700">a = ${a}</text>
-                <text x="${origin.x - 18}" y="${origin.y - by / 2}" fill="#60a5fa" text-anchor="end" font-size="18" font-weight="700">b = ${b}</text>
-                <text x="${(pointB.x + pointC.x) / 2 + 18}" y="${(pointB.y + pointC.y) / 2 - 8}" fill="#f5c518" font-size="18" font-weight="700">c = ${format(hyp)}</text>
-                <text x="${origin.x + ax / 2}" y="${origin.y + ax / 2 + 12}" fill="#4ade80" text-anchor="middle" font-size="18">a^2 = ${a * a}</text>
-                <text x="${origin.x - by / 2}" y="${origin.y - by / 2 + 6}" fill="#60a5fa" text-anchor="middle" font-size="18">b^2 = ${b * b}</text>
-                <text x="${(pointC.x + pointD.x) / 2 + 10}" y="${(pointC.y + pointD.y) / 2 + 10}" fill="#f5c518" font-size="18">c^2 = ${format(hyp * hyp)}</text>
+                <rect x="${ox}" y="${oy}" width="${ax}" height="${ax}" fill="rgba(74,222,128,0.14)" stroke="#4ade80" stroke-width="2"></rect>
+                <rect x="${ox - by}" y="${oy - by}" width="${by}" height="${by}" fill="rgba(96,165,250,0.14)" stroke="#60a5fa" stroke-width="2"></rect>
+                <polygon points="${pts([C, B, D, E])}" fill="rgba(245,197,24,0.16)" stroke="#f5c518" stroke-width="2"></polygon>
+                <polygon points="${pts([[ox, oy], B, C])}" fill="rgba(233,69,96,0.3)"></polygon>
+                <path d="M ${ox + mark} ${oy} V ${oy - mark} H ${ox}" fill="none" stroke="#eef1f7" stroke-width="2"></path>
+                <path d="M ${ox} ${oy} H ${B[0]}" stroke="#4ade80" stroke-width="4"></path>
+                <path d="M ${ox} ${oy} V ${C[1]}" stroke="#60a5fa" stroke-width="4"></path>
+                <path d="M ${C[0]} ${C[1]} L ${B[0]} ${B[1]}" stroke="#f5c518" stroke-width="4"></path>
+                ${label(ox + ax / 2, oy + ax / 2, ax, "a", a, a * a, "#4ade80")}
+                ${label(ox - by / 2, oy - by / 2, by, "b", b, b * b, "#60a5fa")}
+                ${label((C[0] + D[0]) / 2, (C[1] + D[1]) / 2, hyp * scale, "c", hyp, a * a + b * b, "#f5c518")}
             `;
         }
 
@@ -1408,8 +1406,8 @@
             const argRad = Math.atan2(b, a);
             const argDeg = argRad * 180 / Math.PI;
 
-            const fmt = n => Number(n).toFixed(2);
-            const fmtDeg = n => Number(n).toFixed(1);
+            const fmt = n => Number(n).toFixed(2).replace(".", ",");
+            const fmtDeg = n => Number(n).toFixed(1).replace(".", ",");
             const fmtZ = (re, im) => {
                 if (im === 0) return String(re);
                 if (re === 0) return im + 'i';
@@ -1458,7 +1456,7 @@
             if (b !== 0) {
                 conjEl = '<line x1="' + cx + '" y1="' + cy + '" x2="' + zcx + '" y2="' + zcy + '" stroke="#60a5fa" stroke-width="2" stroke-dasharray="5 3" opacity="0.65"/>'
                     + '<circle cx="' + zcx + '" cy="' + zcy + '" r="6" fill="rgba(96,165,250,0.6)" stroke="#60a5fa" stroke-width="2"/>'
-                    + '<text x="' + (zcx + 10) + '" y="' + (zcy + 5) + '" fill="#60a5fa" font-size="13" font-weight="600">z*</text>';
+                    + '<text x="' + (zcx + (a < 0 ? -12 : 12)) + '" y="' + (b > 0 ? zcy + 16 : Math.max(16, zcy - 8)) + '" fill="#60a5fa" font-size="13" font-weight="600" text-anchor="' + (a < 0 ? "end" : "start") + '">z*</text>';
             }
 
             // Projection dashes
@@ -1471,15 +1469,15 @@
                 + '<line x1="20" y1="' + cy + '" x2="500" y2="' + cy + '" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>'
                 + '<line x1="' + cx + '" y1="20" x2="' + cx + '" y2="340" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>'
                 + '<text x="496" y="' + (cy - 8) + '" fill="rgba(255,255,255,0.5)" font-size="13" text-anchor="end">Re</text>'
-                + '<text x="' + (cx + 7) + '" y="26" fill="rgba(255,255,255,0.5)" font-size="13">Im</text>'
+                + '<text x="' + (cx - 9) + '" y="14" fill="rgba(255,255,255,0.5)" font-size="13" text-anchor="end">Im</text>'
                 + labels
                 + arc
                 + proj
                 + '<line x1="' + cx + '" y1="' + cy + '" x2="' + zx + '" y2="' + zy + '" stroke="#e94560" stroke-width="2.5" stroke-dasharray="7 3"/>'
                 + conjEl
-                + (mod > 0.5 ? '<text x="' + ((cx + zx) / 2 + 8) + '" y="' + ((cy + zy) / 2 - 7) + '" fill="#e94560" font-size="12" font-weight="600">|z|=' + fmt(mod) + '</text>' : '')
+                + '<text x="26" y="36" fill="#ff7d92" font-size="14" font-weight="600">|z| = ' + fmt(mod).replace(".", ",") + '</text>'
                 + '<circle cx="' + zx + '" cy="' + zy + '" r="8" fill="rgba(245,197,24,0.25)" stroke="#f5c518" stroke-width="3"/>'
-                + '<text x="' + (zx + 12) + '" y="' + (zy - 8) + '" fill="#f5c518" font-size="15" font-weight="700">z</text>';
+                + '<text x="' + (zx + (a < 0 ? -13 : 13)) + '" y="' + (b < 0 ? zy + 17 : Math.max(16, zy - 9)) + '" fill="#f5c518" font-size="15" font-weight="700" text-anchor="' + (a < 0 ? "end" : "start") + '">z</text>';
         }
 
         function applyComplexArchivePreset() {
