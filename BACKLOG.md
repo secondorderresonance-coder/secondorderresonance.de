@@ -26,7 +26,7 @@
 - [ ] Final test per topic with a trophy (ten mixed tasks, no hints)
 - [ ] Have a German and an English teacher review `app/data/deutsch.js` and `app/data/englisch.js`
 - [ ] Have a history teacher review the 48 chapters (start with grade 9 and Israel/Palestine)
-- [ ] Check the four CodeQL alerts in `lernpfad.html` and `pruefung.html`
+- [ ] Close the three older CodeQL alerts in `pruefung.html` (checked for v4.2.0: typed answers are escaped before output, so they look like false positives) and the one in `lernpfad.html`
 - [x] v4.0.0: subjects geography, chemistry and history with 14 games, audit of all pages, menu button on small phones
 - [x] Correct outdated statements on `schulen.html` and `lehrer.html` ("no server", data processing agreement not needed yet): online accounts run on Supabase since v3.6.0
 - [x] v3.8.0: account required for solving tasks, 3-task trial without account, exams only with account, previews stay visible

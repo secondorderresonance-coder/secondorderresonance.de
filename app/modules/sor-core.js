@@ -69,9 +69,9 @@
         return h;
     }
     function randomId(len) {
-        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "", i, buf;
-        try { buf = new Uint8Array(len); root.crypto.getRandomValues(buf); for (i = 0; i < len; i += 1) out += chars[buf[i] % chars.length]; }
-        catch (e) { for (i = 0; i < len; i += 1) out += chars[Math.floor(Math.random() * chars.length)]; }
+        // Nur der sichere Zufallsgenerator des Browsers, denn hieraus entstehen auch Salz und Klassencodes
+        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "", i, buf = new Uint8Array(len); root.crypto.getRandomValues(buf);
+        for (i = 0; i < len; i += 1) out += chars[buf[i] % chars.length];
         return out;
     }
 
@@ -80,7 +80,7 @@
     var COLORS = ["#e94560", "#8b5cf6", "#60a5fa", "#4ade80", "#f59e0b", "#ec4899"];
     function loadAcc() { var s = adapter.get(ACC_KEY); if (!s || typeof s !== "object") s = {}; if (!s.accounts || typeof s.accounts !== "object") s.accounts = {}; if (typeof s.current !== "string") s.current = null; return s; }
     function saveAcc(s) { adapter.set(ACC_KEY, s); }
-    function normEmail(e) { return String(e || "").trim().toLowerCase(); }
+    function normEmail(e) { var m = String(e || "").trim().toLowerCase(); return m === "__proto__" || m === "constructor" || m === "prototype" ? "" : m; }
     function publicView(id, a) { return a ? { id: id, email: a.email || id, displayName: a.displayName || id.split("@")[0], role: a.role === "lehrkraft" ? "lehrkraft" : "schueler", kid: a.kid === true, avatarColor: a.avatarColor || COLORS[0], grade: a.grade || null, createdAt: a.createdAt || null } : null; }
     function verifyPassword(account, password) {
         if (!account) return false;
@@ -116,8 +116,8 @@
         logout: function () { var s = loadAcc(); s.current = null; saveAcc(s); },
         // Übernimmt ein Cloud-Konto (sor-cloud.js) als lokales Konto ohne eigenes Passwort und meldet es an
         adopt: function (o) {
-            var email = normEmail(o.email), s = loadAcc(), acc = s.accounts[email];
-            if (!email) return null;
+            var email = normEmail(o.email); if (!email || email === "__proto__" || email === "constructor" || email === "prototype") return null;
+            var s = loadAcc(), acc = Object.prototype.hasOwnProperty.call(s.accounts, email) ? s.accounts[email] : null;
             if (!acc) { acc = s.accounts[email] = { email: email, displayName: String(o.displayName || email.split("@")[0]).slice(0, 30), password: "", role: o.role === "lehrkraft" ? "lehrkraft" : "schueler", grade: o.grade || null, avatarColor: COLORS[email.charCodeAt(0) % COLORS.length], createdAt: new Date().toISOString(), hearts: 5, heartsLastRefill: new Date().toISOString(), progress: {} }; setPassword(acc, randomId(24)); }
             acc.cloud = true; if (o.kid) acc.kid = true; if (o.displayName) acc.displayName = String(o.displayName).slice(0, 30); if (o.role) acc.role = o.role === "lehrkraft" ? "lehrkraft" : "schueler"; if (o.grade !== undefined) acc.grade = o.grade;
             s.current = email; saveAcc(s);

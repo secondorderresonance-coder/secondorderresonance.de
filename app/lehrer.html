@@ -174,7 +174,7 @@
     function isOnline() { return !!(ONL && ONL.online() && ONL.available()); }
     function after(p, okText) { return p.then(function (r) { if (!r.ok) NAV.toast("<span>" + esc(r.error) + "</span>", 5000); else if (okText) NAV.toast(okText, 5000); render(); return r; }); }
     function nice(c) { return c.slice(0, 5) + "-" + c.slice(5); }
-    function codeCards(list) { return '<div class="codes">' + list.map(function (k) { return "<div><strong>" + esc(k.nick) + "</strong><b>" + nice(k.code) + "</b><small>secondorderresonance.de/app/konto.html#code=" + k.code + "</small></div>"; }).join("") + "</div>"; }
+    function codeCards(list) { return '<div class="codes">' + list.map(function (k) { return "<div><strong>" + esc(k.nick) + "</strong><b>" + esc(nice(k.code)) + "</b><small>secondorderresonance.de/app/konto.html#code=" + k.code + "</small></div>"; }).join("") + "</div>"; }
     function onlineCards(c) {
         if (!c.remote) return "";
         var f = fresh[c.id];

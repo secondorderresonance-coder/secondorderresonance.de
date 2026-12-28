@@ -300,7 +300,7 @@
         if (!acc) { if (location.hash === "#registrieren") setTab(true); return; }
         var online = !!(CL && CL.user() && CL.user().email && CL.user().email.toLowerCase() === acc.id) || !!(KIDS && KIDS.code());
         var kc = KIDS && KIDS.code(); $("codeCard").hidden = !kc;
-        if (kc) $("codeCard").innerHTML = '<h2 class="sec">' + $t("Mein Code", "My code") + '</h2><p class="muted" style="font-size:0.9rem">' + $t("Damit meldest du dich auf anderen Geräten an. Gib ihn nicht weiter.", "Use it to sign in on other devices. Do not share it.") + '</p><div class="bigcode">' + nice(kc) + "</div>";
+        if (kc) { $("codeCard").innerHTML = '<h2 class="sec">' + $t("Mein Code", "My code") + '</h2><p class="muted" style="font-size:0.9rem">' + $t("Damit meldest du dich auf anderen Geräten an. Gib ihn nicht weiter.", "Use it to sign in on other devices. Do not share it.") + '</p><div class="bigcode"></div>'; $("codeCard").querySelector(".bigcode").textContent = nice(kc); }
         $("cloudNote").hidden = !online; $("localNote").hidden = online;
         if (online) $("cloudNote").innerHTML = "☁️ " + $t("Dein Fortschritt wird automatisch in deinem Online-Konto gespeichert (Server in Frankfurt). Du kannst ihn herunterladen oder das Konto mit allen Daten löschen.", "Your progress is saved automatically in your online account (server in Frankfurt). You can download it or delete the account with all data.");
         var p = REW.profile(), lv = REW.level(p.xp), acc100 = p.stats.total ? Math.round(p.stats.correct / p.stats.total * 100) : 0;
